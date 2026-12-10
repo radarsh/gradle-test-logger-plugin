@@ -41,13 +41,13 @@ dependencies {
     testImplementation 'org.spockframework:spock-core:2.4-M6-groovy-4.0'
     testImplementation 'net.bytebuddy:byte-buddy:1.14.9'
     testImplementation 'org.objenesis:objenesis:3.3'
-    testImplementation 'commons-io:commons-io:2.14.0'
+    testImplementation 'commons-io:commons-io:2.22.0'
 
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     functionalTestImplementation gradleTestKit()
     functionalTestImplementation 'org.spockframework:spock-core:2.4-M6-groovy-4.0'
-    functionalTestImplementation 'commons-io:commons-io:2.14.0'
+    functionalTestImplementation 'commons-io:commons-io:2.22.0'
 
     functionalTestRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
