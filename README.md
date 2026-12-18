@@ -55,6 +55,7 @@ testlogger {
     showCauses true
     slowThreshold 2000
     showSummary true
+    showStatistics true
     showSimpleNames false
     showPassed true
     showSkipped true
@@ -197,6 +198,38 @@ testlogger {
 }
 ```
 
+### Show statistics
+
+Following the summary, a **Statistics** section is printed whenever there are failing tests or tests that exceed
+`slowThreshold`:
+
+- **Failing tests** - lists all tests that failed during the run.
+- **Slowest tests (top 10)** - lists up to the 10 slowest tests whose duration meets or exceeds `slowThreshold`, ordered
+from slowest to fastest.
+
+```text
+  Statistics
+
+    Failing tests
+
+      com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec ✘ log kotest tests
+
+    Slowest tests (top 10)
+
+      com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec ✘ log kotest tests (2m 2s)
+      com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec ✔ log spek tests (34s)
+      com.adarshr.gradle.testlogger.functional.ParallelExecutionSpec ✔ parallel execution support with plain-parallel theme (15.9s)
+```
+
+Entries are styled to match the active theme. If all tests pass and none exceed `slowThreshold`, the statistics section
+is omitted. You can disable the statistics section completely by setting `showStatistics` to `false`.
+
+```groovy
+testlogger {
+    showStatistics false
+}
+```
+
 ### Show simple names
 
 If you don't like seeing long, fully-qualified class names being used for displaying the test suite names, you can choose to
@@ -310,6 +343,7 @@ testlogger {
     showCauses = true
     slowThreshold = 2000
     showSummary = true
+    showStatistics = true
     showSimpleNames = false
     showPassed = true
     showSkipped = true

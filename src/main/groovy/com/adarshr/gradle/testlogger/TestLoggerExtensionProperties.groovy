@@ -46,6 +46,11 @@ abstract class TestLoggerExtensionProperties {
     Boolean showSummary
 
     /**
+     * Whether test statistics are shown in the end. Defaults to true.
+     */
+    Boolean showStatistics
+
+    /**
      * Whether standard streams are to be shown. Defaults to false.
      */
     Boolean showStandardStreams

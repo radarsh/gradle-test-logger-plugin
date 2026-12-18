@@ -48,4 +48,8 @@ class TestResultWrapper {
     String getDuration() {
         TimeUtils.humanDuration(testResult.endTime - testResult.startTime)
     }
+    
+    long getDurationMillis() {
+        testResult.endTime - testResult.startTime
+    }
 }

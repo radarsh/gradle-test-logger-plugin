@@ -29,6 +29,7 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
     private final Property<Boolean> showFullStackTraces
     private final Property<Long> slowThreshold
     private final Property<Boolean> showSummary
+    private final Property<Boolean> showStatistics
     private final Property<Boolean> showStandardStreams
     private final Property<Boolean> showPassedStandardStreams
     private final Property<Boolean> showSkippedStandardStreams
@@ -53,6 +54,7 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
         this.showFullStackTraces = project.objects.property(Boolean)
         this.slowThreshold = project.objects.property(Long)
         this.showSummary = project.objects.property(Boolean)
+        this.showStatistics = project.objects.property(Boolean)
         this.showStandardStreams = project.objects.property(Boolean)
         this.showPassedStandardStreams = project.objects.property(Boolean)
         this.showSkippedStandardStreams = project.objects.property(Boolean)
@@ -142,6 +144,14 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
             .map { Boolean.valueOf(it) }
             .orElse(showSummary)
             .orElse(projectExtension.@showSummary)
+            .getOrElse(true)
+    }
+
+    Boolean getShowStatistics() {
+        providers.systemProperty('testlogger.showStatistics')
+            .map { Boolean.valueOf(it) }
+            .orElse(showStatistics)
+            .orElse(projectExtension.@showStatistics)
             .getOrElse(true)
     }
 
@@ -281,6 +291,11 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
     @Override
     void setShowSummary(Boolean showSummary) {
         this.showSummary.set(showSummary)
+    }
+
+    @Override
+    void setShowStatistics(Boolean showStatistics) {
+        this.showStatistics.set(showStatistics)
     }
 
     @Override
