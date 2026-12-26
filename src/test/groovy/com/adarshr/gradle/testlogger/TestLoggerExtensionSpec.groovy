@@ -196,6 +196,24 @@ class TestLoggerExtensionSpec extends Specification {
     }
 
     @Unroll
+    def "test logger showStatistics property value is #expected when #scenario"() {
+        given:
+            def property = 'showStatistics'
+            setupExtensions(property, systemProperty, projectExtensionValue, testExtensionValue)
+        expect:
+            testExtension."${property}" == expected
+        cleanup:
+            cleanupExtensions(property, systemProperty)
+        where:
+            systemProperty | testExtensionValue | projectExtensionValue | expected | scenario
+            null           | null               | null                  | true     | 'default settings used'
+            null           | false              | null                  | false    | 'test extension configured'
+            null           | null               | false                 | false    | 'project extension configured'
+            null           | false              | true                  | false    | 'both extensions configured'
+            'false'        | true               | true                  | false    | 'system property provided'
+    }
+
+    @Unroll
     def "test logger showStandardStreams property value is #expected when #scenario"() {
         given:
             def property = 'showStandardStreams'

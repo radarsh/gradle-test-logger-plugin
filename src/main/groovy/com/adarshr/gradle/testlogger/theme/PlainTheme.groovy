@@ -1,5 +1,6 @@
 package com.adarshr.gradle.testlogger.theme
 
+import com.adarshr.gradle.testlogger.DescribableResult
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
 import com.adarshr.gradle.testlogger.TestResultWrapper
 import groovy.transform.CompileStatic
@@ -110,5 +111,33 @@ class PlainTheme extends AbstractTheme {
         }.join(lineSeparator())
 
         line << lineSeparator()
+    }
+
+    @Override
+    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest) {
+        if (!extension.showStatistics || (!failures && !slowest)) {
+            return ''
+        }
+
+        def stats = new StringBuilder()
+        stats << "Statistics${lineSeparator()}"
+
+        if (failures) {
+            stats << "${lineSeparator()}  Failing tests${lineSeparator()}${lineSeparator()}"
+            failures.each { failure ->
+                def trail = failure.trail ? "${failure.trail} " : ''
+                stats << "    ${trail}${failure.displayName} ${RESULT_TYPE_MAPPING[FAILURE]}${lineSeparator()}"
+            }
+        }
+
+        if (slowest) {
+            stats << "${lineSeparator()}  Slowest tests (top 10)${lineSeparator()}${lineSeparator()}"
+            slowest.sort(false) { -it.result.durationMillis }.take(10).each { slow ->
+                def trail = slow.descriptor.trail ? "${slow.descriptor.trail} " : ''
+                stats << "    ${trail}${slow.descriptor.displayName} ${RESULT_TYPE_MAPPING[slow.result.resultType]} (${slow.result.duration})${lineSeparator()}"
+            }
+        }
+
+        stats.toString()
     }
 }

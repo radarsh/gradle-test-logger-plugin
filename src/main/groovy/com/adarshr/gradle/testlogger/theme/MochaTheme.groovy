@@ -1,5 +1,6 @@
 package com.adarshr.gradle.testlogger.theme
 
+import com.adarshr.gradle.testlogger.DescribableResult
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
 import com.adarshr.gradle.testlogger.TestResultWrapper
 import groovy.transform.CompileStatic
@@ -130,5 +131,49 @@ class MochaTheme extends AbstractTheme {
         }.join(lineSeparator())
 
         line << "[/]${lineSeparator()}"
+    }
+
+    @Override
+    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest) {
+        if (!extension.showStatistics || (!failures && !slowest)) {
+            return ''
+        }
+
+        def stats = new StringBuilder()
+        stats << "  [erase-ahead,bold]Statistics[/]${lineSeparator()}"
+
+        if (failures) {
+            stats << "${lineSeparator()}    [erase-ahead,default]Failing tests[/]${lineSeparator()}${lineSeparator()}"
+            failures.each { failure ->
+                def trail = failure.trail ? "[default]${failure.trail} " : ''
+                stats << "      [erase-ahead]${trail}[red]${getSymbol(FAILURE)} ${failure.displayName}[/]${lineSeparator()}"
+            }
+        }
+
+        if (slowest) {
+            stats << "${lineSeparator()}    [erase-ahead,default]Slowest tests (top 10)[/]${lineSeparator()}${lineSeparator()}"
+
+            slowest.sort(false) { -it.result.durationMillis }.take(10).each { slow ->
+                def trail = slow.descriptor.trail ? "[default]${slow.descriptor.trail} " : ''
+                stats << "      [erase-ahead]${trail}"
+
+                switch (slow.result.resultType) {
+                    case SUCCESS:
+                        stats << "[green]${getSymbol(SUCCESS)}[grey] ${slow.descriptor.displayName}"
+                        break
+                    case FAILURE:
+                        stats << "[red]${getSymbol(FAILURE)} ${slow.descriptor.displayName}"
+                        break
+                    case SKIPPED:
+                        stats << "[cyan]${getSymbol(SKIPPED)} ${slow.descriptor.displayName}"
+                        break
+                }
+
+                showDurationIfSlow(slow.result, stats)
+                stats << "[/]${lineSeparator()}"
+            }
+        }
+
+        stats.toString()
     }
 }
