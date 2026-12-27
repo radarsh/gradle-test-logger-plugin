@@ -1,5 +1,6 @@
 package com.adarshr.gradle.testlogger.theme
 
+import com.adarshr.gradle.testlogger.DescribableResult
 import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
 import com.adarshr.gradle.testlogger.TestLoggerSettings
@@ -34,5 +35,33 @@ abstract class BaseThemeSpec extends Specification {
         testResultMock.loggable >> true
         testResultMock.standardStreamLoggable >> true
         testLoggerSettingsMock.slowThreshold >> 2000
+    }
+
+    protected DescribableResult suiteResult(String displayName, String trail, long millis, String duration,
+                                            boolean tooSlow = false, boolean mediumSlow = false) {
+        def descriptor = Mock(TestDescriptorWrapper) {
+            getDisplayName() >> displayName
+            getTrail() >> trail
+        }
+        def result = Mock(TestResultWrapper) {
+            getDurationMillis() >> millis
+            getDuration() >> duration
+            isTooSlow() >> tooSlow
+            isMediumSlow() >> mediumSlow
+        }
+
+        new DescribableResult(descriptor, result)
+    }
+
+    protected List<DescribableResult> getSlowestSuites() {
+        [
+            suiteResult('com.acme.FastSpec', '', 300, '300ms'),
+            suiteResult('com.acme.SlowSpec', '', 5000, '5s', true, true),
+            suiteResult('Inner', 'com.acme.OuterSpec', 1200, '1.2s', false, true)
+        ]
+    }
+
+    protected List<DescribableResult> manySuites(int count) {
+        (1..count).collect { suiteResult("com.acme.Spec${it}", '', it * 100L, "${it * 100}ms") }
     }
 }

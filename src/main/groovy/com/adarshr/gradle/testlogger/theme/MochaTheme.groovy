@@ -182,8 +182,8 @@ class MochaTheme extends AbstractTheme {
     }
 
     @Override
-    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest) {
-        if (!settings.showStatistics || (!failures && !slowest)) {
+    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest, List<DescribableResult> slowestSuites) {
+        if (!settings.showStatistics || (!failures && !slowest && !slowestSuites)) {
             return ''
         }
 
@@ -219,6 +219,16 @@ class MochaTheme extends AbstractTheme {
 
                 showDurationIfSlow(slow.result, stats)
                 stats << "[/]${lineSeparator()}"
+            }
+        }
+
+        if (slowestSuites) {
+            stats << "${lineSeparator()}    [erase-ahead,default]Slowest classes (top 10)[/]${lineSeparator()}${lineSeparator()}"
+
+            slowestSuites.sort(false) { -it.result.durationMillis }.take(10).each { slow ->
+                def trail = slow.descriptor.trail ? "${slow.descriptor.trail} " : ''
+                def colour = slow.result.tooSlow ? 'red' : slow.result.mediumSlow ? 'yellow' : 'grey'
+                stats << "      [erase-ahead,default]${trail}${slow.descriptor.displayName}[${colour}] (${slow.result.duration})[/]${lineSeparator()}"
             }
         }
 

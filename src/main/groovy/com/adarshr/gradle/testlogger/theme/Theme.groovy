@@ -21,7 +21,7 @@ interface Theme {
 
     String testStandardStreamText(TestDescriptorWrapper descriptor, String lines, TestResultWrapper result)
 
-    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest)
+    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest, List<DescribableResult> slowestSuites)
 
     String aggregateSummaryText(List<TaskTestSummary> summaries)
 }

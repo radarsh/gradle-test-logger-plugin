@@ -222,7 +222,7 @@ class AbstractThemeSpec extends BaseThemeSpec {
         }
 
         @Override
-        String statistics(List failures, List slowest) {
+        String statistics(List failures, List slowest, List slowestSuites) {
             'statistics'
         }
 

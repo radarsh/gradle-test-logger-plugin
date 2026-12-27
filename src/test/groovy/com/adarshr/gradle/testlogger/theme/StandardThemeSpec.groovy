@@ -236,6 +236,48 @@ class StandardThemeSpec extends BaseThemeSpec {
                    |'''.stripMargin().replace('\n', lineSeparator())
     }
 
+    def "statistics shows slowest classes sorted by duration"() {
+        given:
+            testLoggerSettingsMock.showStatistics >> true
+        expect:
+            theme.statistics([], [], slowestSuites) ==
+                '''|[erase-ahead,bold]Statistics[/]
+                   |
+                   |  [erase-ahead,default]Slowest classes (top 10)[/]
+                   |
+                   |    [erase-ahead,bold]com.acme.SlowSpec[bold-off,red] (5s)[/]
+                   |    [erase-ahead,bold]com.acme.OuterSpec Inner[bold-off,yellow] (1.2s)[/]
+                   |    [erase-ahead,bold]com.acme.FastSpec[bold-off,default] (300ms)[/]
+                   |'''.stripMargin().replace('\n', lineSeparator())
+    }
+
+    def "statistics shows only the 10 slowest classes"() {
+        given:
+            testLoggerSettingsMock.showStatistics >> true
+        when:
+            def actual = theme.statistics([], [], manySuites(12))
+        then:
+            actual.contains('com.acme.Spec12[')
+            actual.contains('com.acme.Spec3[')
+            !actual.contains('com.acme.Spec2[')
+            !actual.contains('com.acme.Spec1[')
+            actual.indexOf('Spec12[') < actual.indexOf('Spec11[')
+    }
+
+    def "statistics is empty when showStatistics is false"() {
+        given:
+            testLoggerSettingsMock.showStatistics >> false
+        expect:
+            !theme.statistics([], [], slowestSuites)
+    }
+
+    def "statistics is empty when there is nothing to report"() {
+        given:
+            testLoggerSettingsMock.showStatistics >> true
+        expect:
+            !theme.statistics([], [], [])
+    }
+
     def "aggregate summary text when all tests pass"() {
         expect:
             theme.aggregateSummaryText(PASSING_SUMMARIES) ==
