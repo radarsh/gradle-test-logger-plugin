@@ -11,15 +11,15 @@ class TestDescriptorWrapper {
 
     @Delegate
     private final TestDescriptor testDescriptor
-    private final TestLoggerExtension testLoggerExtension
+    private final TestLoggerSettings testLoggerSettings
 
     final List<TestDescriptorWrapper> ancestors
     final int depth
     final String trail
 
-    TestDescriptorWrapper(TestDescriptor testDescriptor, TestLoggerExtension testLoggerExtension, List<TestDescriptorWrapper> ancestors) {
+    TestDescriptorWrapper(TestDescriptor testDescriptor, TestLoggerSettings testLoggerSettings, List<TestDescriptorWrapper> ancestors) {
         this.testDescriptor = testDescriptor
-        this.testLoggerExtension = testLoggerExtension
+        this.testLoggerSettings = testLoggerSettings
         this.depth = ancestors.size()
         this.ancestors = ancestors
         this.trail = ancestors.collect { it.displayName }.join(' > ')
@@ -32,7 +32,7 @@ class TestDescriptorWrapper {
 
     String getDisplayName() {
         if (!depth && className && className.endsWith(testDescriptor.displayName)) {
-            if (testLoggerExtension.showSimpleNames) {
+            if (testLoggerSettings.showSimpleNames) {
                 return escape(simpleClassName)
             }
 

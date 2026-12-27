@@ -68,9 +68,9 @@ class ParallelTestLogger extends TestLoggerAdapter {
         }
 
         rawAncestors.reverse().withIndex().collect { TestDescriptor anc, int i ->
-            wrappedAncestors << new TestDescriptorWrapper(anc, testLoggerExtension, wrappedAncestors.subList(0, i))
+            wrappedAncestors << new TestDescriptorWrapper(anc, testLoggerSettings, wrappedAncestors.subList(0, i))
         }
 
-        new TestDescriptorWrapper(descriptor, testLoggerExtension, wrappedAncestors)
+        new TestDescriptorWrapper(descriptor, testLoggerSettings, wrappedAncestors)
     }
 }

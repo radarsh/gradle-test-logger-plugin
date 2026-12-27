@@ -114,6 +114,38 @@ abstract class AbstractFunctionalSpec extends Specification {
     }
 
     protected BuildResult run(String project, String buildFragment, String args) {
+        prepareProject(project, buildFragment)
+
+        runProject(temporaryFolder.resolve(project).toFile(), args)
+    }
+
+    /**
+     * Runs the build twice with the configuration cache enabled: the first run stores the cache entry and the second
+     * run must reuse it. Debug mode is off, as TestKit debug mode is not compatible with the configuration cache
+     * when a Java agent (such as JaCoCo) is in use.
+     *
+     * @return the result of the second, cache-reusing, run
+     */
+    protected BuildResult runWithConfigurationCache(String project, String buildFragment, String args) {
+        prepareProject(project, buildFragment)
+
+        def projectDir = temporaryFolder.resolve(project).toFile()
+        def cacheArgs = "${args} --configuration-cache"
+
+        def stored = runProject(projectDir, cacheArgs, false)
+        assert stored.output.contains('Configuration cache entry stored.')
+
+        def reused = runProject(projectDir, cacheArgs, false)
+        assert reused.output.contains('Reusing configuration cache.')
+
+        reused
+    }
+
+    protected BuildResult rerun(String project, String args, boolean debug = true) {
+        runProject(temporaryFolder.resolve(project).toFile(), args, debug)
+    }
+
+    private void prepareProject(String project, String buildFragment) {
         copyDirectoryToDirectory(new File("${TEST_ROOT}/${project}"), temporaryFolder.toFile())
 
         def buildFile = temporaryFolder.resolve("${project}/build.gradle").toFile()
@@ -121,12 +153,6 @@ abstract class AbstractFunctionalSpec extends Specification {
 
         testMarkerFile << new File(TEST_ROOT, 'test-marker.gradle').text
         buildFile << buildFragment
-
-        runProject(temporaryFolder.resolve(project).toFile(), args)
-    }
-
-    protected BuildResult rerun(String project, String args, boolean debug = true) {
-        runProject(temporaryFolder.resolve(project).toFile(), args, debug)
     }
 
     private BuildResult runProject(File projectDir, String args, boolean debug = true) {

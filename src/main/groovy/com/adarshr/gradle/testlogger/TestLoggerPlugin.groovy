@@ -3,6 +3,7 @@ package com.adarshr.gradle.testlogger
 import com.adarshr.gradle.testlogger.logger.AggregateSummaryFlowAction
 import com.adarshr.gradle.testlogger.logger.TestLoggerSummaryService
 import com.adarshr.gradle.testlogger.logger.TestLoggerWrapper
+import com.adarshr.gradle.testlogger.theme.ThemeFactory
 import groovy.transform.CompileStatic
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
@@ -46,7 +47,14 @@ abstract class TestLoggerPlugin implements Plugin<Project> {
             testExtension.originalTestLoggingEvents = test.testLogging.events
             test.testLogging.lifecycle.events = []
 
-            def testLogger = new TestLoggerWrapper(project.gradle.startParameter, test, testExtension, summaryService)
+            def consoleOutput = project.gradle.startParameter.consoleOutput
+            def taskPath = test.path
+            Provider<ResolvedTestLoggerSettings> settings = project.providers.provider {
+                def theme = ThemeFactory.resolveThemeType(consoleOutput, test, testExtension)
+                ResolvedTestLoggerSettings.from(testExtension, theme, taskPath)
+            }
+
+            def testLogger = new TestLoggerWrapper(settings, summaryService)
 
             test.usesService(summaryService)
             test.addTestListener(testLogger)
@@ -54,14 +62,14 @@ abstract class TestLoggerPlugin implements Plugin<Project> {
         }
     }
 
-    private Provider<TestLoggerSummaryService> registerSummaryService(Project project, TestLoggerExtension extension) {
+    private Provider<TestLoggerSummaryService> registerSummaryService(Project project, TestLoggerExtension settings) {
         def plainConsole = project.gradle.startParameter.consoleOutput == Plain
 
         def summaryService = project.gradle.sharedServices.registerIfAbsent(
             TestLoggerSummaryService.NAME, TestLoggerSummaryService) { BuildServiceSpec<TestLoggerSummaryService.Params> spec ->
-            spec.parameters.theme.set(extension.projectThemeProvider())
-            spec.parameters.logLevel.set(extension.projectLogLevelProvider())
-            spec.parameters.enabled.set(extension.projectShowAggregateSummaryProvider())
+            spec.parameters.theme.set(settings.projectThemeProvider())
+            spec.parameters.logLevel.set(settings.projectLogLevelProvider())
+            spec.parameters.enabled.set(settings.projectShowAggregateSummaryProvider())
             spec.parameters.plainConsole.set(plainConsole)
         }
 

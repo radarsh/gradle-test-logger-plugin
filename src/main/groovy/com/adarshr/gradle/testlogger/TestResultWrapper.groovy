@@ -9,19 +9,19 @@ class TestResultWrapper {
 
     @Delegate
     private final TestResult testResult
-    private final TestLoggerExtension testLoggerExtension
+    private final TestLoggerSettings testLoggerSettings
 
-    TestResultWrapper(TestResult testResult, TestLoggerExtension testLoggerExtension) {
+    TestResultWrapper(TestResult testResult, TestLoggerSettings testLoggerSettings) {
         this.testResult = testResult
-        this.testLoggerExtension = testLoggerExtension
+        this.testLoggerSettings = testLoggerSettings
     }
 
     boolean isLoggable() {
-        boolean showPassed = testLoggerExtension.showPassed && testResult.successfulTestCount
-        boolean showSkipped = testLoggerExtension.showSkipped && (testResult.resultType == TestResult.ResultType.SKIPPED || testResult.skippedTestCount)
-        boolean showFailed = testLoggerExtension.showFailed && testResult.failedTestCount
+        boolean showPassed = testLoggerSettings.showPassed && testResult.successfulTestCount
+        boolean showSkipped = testLoggerSettings.showSkipped && (testResult.resultType == TestResult.ResultType.SKIPPED || testResult.skippedTestCount)
+        boolean showFailed = testLoggerSettings.showFailed && testResult.failedTestCount
         if (showPassed || showSkipped || showFailed) {
-            boolean showSlow = testLoggerExtension.showOnlySlow && (!isTooSlow() || !isMediumSlow())
+            boolean showSlow = testLoggerSettings.showOnlySlow && (!isTooSlow() || !isMediumSlow())
             if (showSlow) {
                 return false
             }
@@ -31,18 +31,18 @@ class TestResultWrapper {
     }
 
     boolean isStandardStreamLoggable() {
-        loggable && testLoggerExtension.showStandardStreams &&
-            (testLoggerExtension.showPassedStandardStreams && testResult.successfulTestCount ||
-                testLoggerExtension.showSkippedStandardStreams && testResult.skippedTestCount ||
-                testLoggerExtension.showFailedStandardStreams && testResult.failedTestCount)
+        loggable && testLoggerSettings.showStandardStreams &&
+            (testLoggerSettings.showPassedStandardStreams && testResult.successfulTestCount ||
+                testLoggerSettings.showSkippedStandardStreams && testResult.skippedTestCount ||
+                testLoggerSettings.showFailedStandardStreams && testResult.failedTestCount)
     }
 
     boolean isTooSlow() {
-        (testResult.endTime - testResult.startTime) >= testLoggerExtension.slowThreshold
+        (testResult.endTime - testResult.startTime) >= testLoggerSettings.slowThreshold
     }
 
     boolean isMediumSlow() {
-        (testResult.endTime - testResult.startTime) >= testLoggerExtension.slowThreshold / 2
+        (testResult.endTime - testResult.startTime) >= testLoggerSettings.slowThreshold / 2
     }
 
     String getDuration() {

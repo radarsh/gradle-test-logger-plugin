@@ -1,7 +1,6 @@
 package com.adarshr.gradle.testlogger.theme
 
-import com.adarshr.gradle.testlogger.TestLoggerExtension
-import org.gradle.StartParameter
+import com.adarshr.gradle.testlogger.TestLoggerSettings
 import org.gradle.api.logging.Logger
 import org.gradle.api.logging.configuration.ConsoleOutput
 import org.gradle.api.tasks.testing.Test
@@ -11,21 +10,18 @@ import spock.lang.Unroll
 
 class ThemeFactorySpec extends Specification {
 
-    def extensionMock = Mock(TestLoggerExtension)
+    def settingsMock = Mock(TestLoggerSettings)
     def loggerMock = Mock(Logger)
     def testMock = Mock(Test) {
         getLogger() >> loggerMock
-    }
-    def startParameterMock = Mock(StartParameter) {
-        getConsoleOutput() >> ConsoleOutput.Auto
     }
 
     @Unroll
     def "loads theme #theme.simpleName when theme type is #themeType"() {
         given:
-            extensionMock.theme >> themeType
+            settingsMock.theme >> themeType
         expect:
-            ThemeFactory.getTheme(startParameterMock, testMock, extensionMock).class == theme
+            ThemeFactory.getTheme(settingsMock).class == theme
         where:
             themeType                   | theme
             ThemeType.PLAIN             | PlainTheme
@@ -36,31 +32,48 @@ class ThemeFactorySpec extends Specification {
             ThemeType.MOCHA_PARALLEL    | MochaParallelTheme
     }
 
+    @Unroll
+    def "loads plain theme for aggregate summary when console is plain (#themeType)"() {
+        expect:
+            ThemeFactory.getTheme(themeType, true).class == PlainTheme
+        where:
+            themeType << [ThemeType.STANDARD, ThemeType.MOCHA, ThemeType.STANDARD_PARALLEL]
+    }
+
     def "console type of plain overrides any theme configuration"() {
         given:
-            extensionMock.theme >> ThemeType.MOCHA
+            settingsMock.theme >> ThemeType.MOCHA
             testMock.name >> 'fooTask'
-            def startParameterMock = Mock(StartParameter) {
-                getConsoleOutput() >> ConsoleOutput.Plain
-            }
         when:
-            def theme = ThemeFactory.getTheme(startParameterMock, testMock, extensionMock)
+            def themeType = ThemeFactory.resolveThemeType(ConsoleOutput.Plain, testMock, settingsMock)
         then:
-            theme.type == ThemeType.PLAIN
+            themeType == ThemeType.PLAIN
         and:
             1 * loggerMock.info('Test logger theme for task fooTask overridden from mocha to plain')
+    }
+
+    def "configured theme is kept when console is auto and no parallel execution is used"() {
+        given:
+            settingsMock.theme >> ThemeType.MOCHA
+            testMock.name >> 'fooTask'
+        when:
+            def themeType = ThemeFactory.resolveThemeType(ConsoleOutput.Auto, testMock, settingsMock)
+        then:
+            themeType == ThemeType.MOCHA
+        and:
+            0 * loggerMock.info(_)
     }
 
     @Unroll
     def "parallel fallback theme is applied when maxParallelForks > 1 but a parallel theme is not used"() {
         given:
-            extensionMock.theme >> extensionTheme
+            settingsMock.theme >> extensionTheme
             testMock.maxParallelForks >> 2
             testMock.name >> 'fooTask'
         when:
-            def theme = ThemeFactory.getTheme(startParameterMock, testMock, extensionMock)
+            def themeType = ThemeFactory.resolveThemeType(ConsoleOutput.Auto, testMock, settingsMock)
         then:
-            theme.type == actualTheme
+            themeType == actualTheme
         and:
             1 * loggerMock.info("Test logger theme for task fooTask overridden " +
                 "from ${extensionTheme.name} to ${actualTheme.name}")
@@ -74,16 +87,16 @@ class ThemeFactorySpec extends Specification {
     @Unroll
     def "parallel fallback theme is applied when TestNG parallel mode is on but a parallel theme is not used"() {
         given:
-            extensionMock.theme >> extensionTheme
+            settingsMock.theme >> extensionTheme
             testMock.maxParallelForks >> 2
             testMock.name >> 'fooTask'
             testMock.options >> Mock(TestNGOptions) {
                 getParallel() >> 'methods'
             }
         when:
-            def theme = ThemeFactory.getTheme(startParameterMock, testMock, extensionMock)
+            def themeType = ThemeFactory.resolveThemeType(ConsoleOutput.Auto, testMock, settingsMock)
         then:
-            theme.type == actualTheme
+            themeType == actualTheme
         and:
             1 * loggerMock.info("Test logger theme for task fooTask overridden " +
                 "from ${extensionTheme.name} to ${actualTheme.name}")

@@ -1,8 +1,8 @@
 package com.adarshr.gradle.testlogger.theme
 
-import com.adarshr.gradle.testlogger.TestLoggerExtension
+import com.adarshr.gradle.testlogger.TestLoggerSettings
 import groovy.transform.CompileStatic
-import org.gradle.StartParameter
+import org.gradle.api.logging.configuration.ConsoleOutput
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.testng.TestNGOptions
 
@@ -13,20 +13,27 @@ import static org.gradle.api.logging.configuration.ConsoleOutput.Plain
 @CompileStatic
 class ThemeFactory {
 
-    static Theme getTheme(StartParameter startParameter, Test test, TestLoggerExtension extension) {
-        resolveThemeType(startParameter, test, extension).themeClass.newInstance(extension)
+    /**
+     * Instantiates the theme for resolved settings. Runs at execution time, so it must not touch Gradle model objects.
+     */
+    static Theme getTheme(TestLoggerSettings settings) {
+        settings.theme.themeClass.newInstance(settings)
     }
 
     static Theme getTheme(ThemeType themeType, boolean plainConsole) {
         ThemeType resolved = plainConsole ? PLAIN : themeType
 
-        resolved.themeClass.getDeclaredConstructor(TestLoggerExtension).newInstance([null] as Object[])
+        resolved.themeClass.getDeclaredConstructor(TestLoggerSettings).newInstance([null] as Object[])
     }
 
-    private static ThemeType resolveThemeType(StartParameter startParameter, Test test, TestLoggerExtension extension) {
-        ThemeType themeType = extension.theme
+    /**
+     * Resolves the theme type to use for a test task, taking plain console output and parallel execution into account.
+     * Runs at configuration time (or lazily from a provider) and returns a plain enum value that can be cached.
+     */
+    static ThemeType resolveThemeType(ConsoleOutput consoleOutput, Test test, TestLoggerSettings testLoggerSettings) {
+        ThemeType themeType = testLoggerSettings.theme
 
-        if (startParameter.consoleOutput == Plain) {
+        if (consoleOutput == Plain) {
             themeType = PLAIN
         }
 
@@ -34,9 +41,9 @@ class ThemeFactory {
             themeType = fromName(themeType.parallelFallback)
         }
 
-        if (themeType != extension.theme) {
+        if (themeType != testLoggerSettings.theme) {
             test.logger.info("Test logger theme for task ${test.name} overridden " +
-                "from ${extension.theme.name} to ${themeType.name}")
+                "from ${testLoggerSettings.theme.name} to ${themeType.name}")
         }
 
         themeType

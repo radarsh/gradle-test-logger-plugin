@@ -1,10 +1,3 @@
-buildscript {
-    dependencies {
-        classpath 'org.fusesource.jansi:jansi:2.4.3'
-        classpath localGroovy()
-    }
-}
-
 plugins {
     id 'groovy'
     id 'java-gradle-plugin'
@@ -12,15 +5,12 @@ plugins {
     id 'idea'
     id 'jacoco'
     id 'com.gradle.plugin-publish' version '2.2.1'
+    // Provided by buildSrc, which compiles src/main/groovy (see buildSrc/build.gradle)
+    id 'com.adarshr.test-logger'
 }
-
-def thisPlugin =
-    new GroovyScriptEngine(file('src/main/groovy').absolutePath, this.class.classLoader)
-        .loadScriptByName('com/adarshr/gradle/testlogger/TestLoggerPlugin.groovy')
 
 apply from: 'gradle/publishing.gradle'
 apply from: 'gradle/coverage.gradle'
-apply plugin: thisPlugin
 
 sourceSets {
     functionalTest {
@@ -79,7 +69,7 @@ tasks.named("test", Test) {
     systemProperty 'file.encoding', 'UTF-8'
 
     testlogger {
-        theme 'mocha'
+        theme = 'mocha'
     }
 
     exclude 'com/adarshr/gradle/testlogger/functional/**'
@@ -95,11 +85,11 @@ tasks.register("functionalTest", Test) {
     testClassesDirs = sourceSets.functionalTest.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath + sourceSets.functionalTest.runtimeClasspath
     systemProperty 'file.encoding', 'UTF-8'
-    minHeapSize '128m'
-    maxHeapSize '512m'
+    minHeapSize = '128m'
+    maxHeapSize = '512m'
 
     testlogger {
-        theme 'mocha-parallel'
+        theme = 'mocha-parallel'
     }
 
     include 'com/adarshr/gradle/testlogger/functional/**'

@@ -48,25 +48,25 @@ The following shows the complete default configuration applied when you configur
 
 ```groovy
 testlogger {
-    theme 'standard'
-    showExceptions true
-    showStackTraces true
-    showFullStackTraces false
-    showCauses true
-    slowThreshold 2000
-    showSummary true
-    showStatistics true
-    showAggregateSummary true
-    showSimpleNames false
-    showPassed true
-    showSkipped true
-    showFailed true
-    showOnlySlow false
-    showStandardStreams false
-    showPassedStandardStreams true
-    showSkippedStandardStreams true
-    showFailedStandardStreams true
-    logLevel 'lifecycle'
+    theme = 'standard'
+    showExceptions = true
+    showStackTraces = true
+    showFullStackTraces = false
+    showCauses = true
+    slowThreshold = 2000
+    showSummary = true
+    showStatistics = true
+    showAggregateSummary = true
+    showSimpleNames = false
+    showPassed = true
+    showSkipped = true
+    showFailed = true
+    showOnlySlow = false
+    showStandardStreams = false
+    showPassedStandardStreams = true
+    showSkippedStandardStreams = true
+    showFailedStandardStreams = true
+    logLevel = 'lifecycle'
 }
 ```
 
@@ -77,13 +77,13 @@ not defined at task level will inherit project level values. Consider the below 
 
 ```groovy
 testlogger {
-    theme 'mocha' // project level
-    slowThreshold 5000
+    theme = 'mocha' // project level
+    slowThreshold = 5000
 }
 
 test {
     testlogger {
-        theme 'standard-parallel' // task level
+        theme = 'standard-parallel' // task level
     }
 }
 ```
@@ -107,7 +107,7 @@ defined in the build file.
 
 ```groovy
 testlogger {
-    theme 'mocha'
+    theme = 'mocha'
 }
 ```
 
@@ -128,7 +128,7 @@ failure. Of course, you can switch off this slightly more verbose logging by set
 
 ```groovy
 testlogger {
-    showExceptions false
+    showExceptions = false
 }
 ```
 
@@ -139,7 +139,7 @@ setting `showStackTraces` to `false`.
 
 ```groovy
 testlogger {
-    showStackTraces false
+    showStackTraces = false
 }
 ```
 
@@ -150,7 +150,7 @@ can turn it off by setting `showCauses` to `false`.
 
 ```groovy
 testlogger {
-    showCauses false
+    showCauses = false
 }
 ```
 
@@ -162,7 +162,7 @@ trace. This can be done by setting `showFullStackTraces` to `true`.
 
 ```groovy
 testlogger {
-    showFullStackTraces true
+    showFullStackTraces = true
 }
 ```
 
@@ -174,7 +174,7 @@ can define what you consider as slow to suit your needs.
 
 ```groovy
 testlogger {
-    slowThreshold 5000
+    slowThreshold = 5000
 }
 ```
 
@@ -195,7 +195,7 @@ taken to execute all the tests is shown. Of course, you can disable this if you 
 
 ```groovy
 testlogger {
-    showSummary false
+    showSummary = false
 }
 ```
 
@@ -227,7 +227,7 @@ is omitted. You can disable the statistics section completely by setting `showSt
 
 ```groovy
 testlogger {
-    showStatistics false
+    showStatistics = false
 }
 ```
 
@@ -261,7 +261,7 @@ The aggregate summary is styled using the theme configured in the root project. 
 
 ```groovy
 testlogger {
-    showAggregateSummary false
+    showAggregateSummary = false
 }
 ```
 
@@ -272,7 +272,7 @@ show only [simple names](https://docs.oracle.com/javase/8/docs/api/java/lang/Cla
 
 ```groovy
 testlogger {
-    showSimpleNames true
+    showSimpleNames = true
 }
 ```
 
@@ -282,7 +282,7 @@ The display of standard output and error streams alongside the test logs can be 
 
 ```groovy
 testlogger {
-    showStandardStreams true
+    showStandardStreams = true
 }
 ```
 
@@ -293,10 +293,10 @@ Fortunately, we can filter this output based on the type of the test result.
 
 ```groovy
 testlogger {
-    showStandardStreams true
-    showPassedStandardStreams false
-    showSkippedStandardStreams false
-    showFailedStandardStreams true
+    showStandardStreams = true
+    showPassedStandardStreams = false
+    showSkippedStandardStreams = false
+    showFailedStandardStreams = true
 }
 ```
 
@@ -315,10 +315,10 @@ We can perform test result filtering by using the below settings.
 
 ```groovy
 testlogger {
-    showPassed false
-    showSkipped false
-    showFailed true
-    showOnlySlow false
+    showPassed = false
+    showSkipped = false
+    showFailed = true
+    showOnlySlow = false
 }
 ```
 
@@ -332,7 +332,7 @@ the results even on runs with `--quiet`.
 
 ```groovy
 testlogger {
-    logLevel 'quiet'
+    logLevel = 'quiet'
 }
 ```
 
@@ -432,6 +432,12 @@ Yes. You will need to switch to a suitable parallel theme though. This can be on
 [`maxParallelForks`](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.testing.Test.html#org.gradle.api.tasks.testing.Test:maxParallelForks)
 greater than 1. They achieve this by sacrificing the ability to group tests and thus some readability is lost.
 
+### Does it support the configuration cache?
+
+Yes. Test logger settings are resolved lazily and stored in the configuration cache, so you can run builds with
+`--configuration-cache` and the output is the same as without it. Changes to `testlogger` settings or to `testlogger.*`
+system properties are picked up as usual, because Gradle invalidates the cached configuration when those inputs change.
+
 ### Can this plugin co-exist with junit-platform-gradle-plugin?
 
 Due to certain unknown reasons, `junit-platform-gradle-plugin` is incompatible with `gradle-test-logger-plugin`. If you are still
@@ -463,7 +469,7 @@ Then, you still have `testLogging` of gradle enabled. Example setting:
 ```groovy
   testLogging {
     events = ["FAILED"]
-    exceptionFormat "full"
+    exceptionFormat = "full"
   }
 ```
 
