@@ -18,7 +18,7 @@ class StandardThemeSpec extends BaseThemeSpec {
     Theme theme
 
     def setup() {
-        theme = new StandardTheme(testLoggerExtensionMock)
+        theme = new StandardTheme(testLoggerSettingsMock)
     }
 
     def "suite text"() {
@@ -50,10 +50,10 @@ class StandardThemeSpec extends BaseThemeSpec {
 
     def "after test with result type failure and showExceptions true"() {
         given:
-            testLoggerExtensionMock.showExceptions >> true
-            testLoggerExtensionMock.showStackTraces >> true
-            testLoggerExtensionMock.showCauses >> true
-            theme = new StandardTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showExceptions >> true
+            testLoggerSettingsMock.showStackTraces >> true
+            testLoggerSettingsMock.showCauses >> true
+            theme = new StandardTheme(testLoggerSettingsMock)
         and:
             testResultMock.resultType >> FAILURE
             testResultMock.exception >> exception
@@ -73,10 +73,10 @@ class StandardThemeSpec extends BaseThemeSpec {
 
     def "exception text when showExceptions is true"() {
         given:
-            testLoggerExtensionMock.showExceptions >> true
-            testLoggerExtensionMock.showStackTraces >> true
-            testLoggerExtensionMock.showCauses >> true
-            theme = new StandardTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showExceptions >> true
+            testLoggerSettingsMock.showStackTraces >> true
+            testLoggerSettingsMock.showCauses >> true
+            theme = new StandardTheme(testLoggerSettingsMock)
         and:
             testResultMock.resultType >> FAILURE
             testResultMock.exception >> exception
@@ -94,7 +94,7 @@ class StandardThemeSpec extends BaseThemeSpec {
 
     def "exception text when showExceptions is false"() {
         given:
-            testLoggerExtensionMock.showExceptions >> false
+            testLoggerSettingsMock.showExceptions >> false
             testResultMock.resultType >> FAILURE
             testDescriptorMock.displayName >> 'floppy test'
             testDescriptorMock.depth >> 1
@@ -104,7 +104,7 @@ class StandardThemeSpec extends BaseThemeSpec {
 
     def "exception text when showExceptions is true but exception is null"() {
         given:
-            testLoggerExtensionMock.showExceptions >> true
+            testLoggerSettingsMock.showExceptions >> true
             testResultMock.resultType >> FAILURE
             testResultMock.exception >> null
             testDescriptorMock.displayName >> 'exception is null test'
@@ -152,7 +152,7 @@ class StandardThemeSpec extends BaseThemeSpec {
     @Unroll
     def "summary text given #success success, #failure failed and #skipped skipped tests"() {
         given:
-            testLoggerExtensionMock.showSummary >> true
+            testLoggerSettingsMock.showSummary >> true
             testResultMock.successfulTestCount >> success
             testResultMock.failedTestCount >> failure
             testResultMock.skippedTestCount >> skipped
@@ -160,7 +160,7 @@ class StandardThemeSpec extends BaseThemeSpec {
             testResultMock.duration >> '10s'
             testResultMock.resultType >> (failure ? FAILURE : SUCCESS) // what Gradle would do
         and:
-            theme = new StandardTheme(testLoggerExtensionMock)
+            theme = new StandardTheme(testLoggerSettingsMock)
         when:
             def actual = theme.summaryText(testDescriptorMock, testResultMock)
         then:
@@ -180,8 +180,8 @@ class StandardThemeSpec extends BaseThemeSpec {
 
     def "standard stream text"() {
         given:
-            testLoggerExtensionMock.showStandardStreams >> true
-            theme = new StandardTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showStandardStreams >> true
+            theme = new StandardTheme(testLoggerSettingsMock)
         expect:
             theme.testStandardStreamText(testDescriptorMock, streamLines, testResultMock) ==
                 '''|[default]
@@ -192,16 +192,16 @@ class StandardThemeSpec extends BaseThemeSpec {
 
     def "standard stream text when showStandardStreams is false"() {
         given:
-            testLoggerExtensionMock.showStandardStreams >> false
-            theme = new StandardTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showStandardStreams >> false
+            theme = new StandardTheme(testLoggerSettingsMock)
         expect:
             !theme.testStandardStreamText(testDescriptorMock, streamLines, testResultMock)
     }
 
     def "suite stream text"() {
         given:
-            testLoggerExtensionMock.showStandardStreams >> true
-            theme = new StandardTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showStandardStreams >> true
+            theme = new StandardTheme(testLoggerSettingsMock)
         expect:
             theme.suiteStandardStreamText(testDescriptorMock, streamLines, testResultMock) ==
                 '''|[default]
@@ -212,8 +212,8 @@ class StandardThemeSpec extends BaseThemeSpec {
 
     def "suite stream text when showStandardStreams is false"() {
         given:
-            testLoggerExtensionMock.showStandardStreams >> false
-            theme = new StandardTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showStandardStreams >> false
+            theme = new StandardTheme(testLoggerSettingsMock)
         expect:
             !theme.suiteStandardStreamText(testDescriptorMock, streamLines, testResultMock)
     }

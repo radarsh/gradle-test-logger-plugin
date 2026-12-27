@@ -1,7 +1,7 @@
 package com.adarshr.gradle.testlogger.theme
 
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
-import com.adarshr.gradle.testlogger.TestLoggerExtension
+import com.adarshr.gradle.testlogger.TestLoggerSettings
 import com.adarshr.gradle.testlogger.TestResultWrapper
 import groovy.transform.InheritConstructors
 import spock.lang.Unroll
@@ -40,8 +40,8 @@ class AbstractThemeSpec extends BaseThemeSpec {
 
     private static final int LINE_NUMBER = generateException().stackTrace.find { it.className == owner.name }.lineNumber
 
-    def testLoggerExtensionMock = Mock(TestLoggerExtension)
-    def theme = new TestTheme(testLoggerExtensionMock)
+    def testLoggerSettingsMock = Mock(TestLoggerSettings)
+    def theme = new TestTheme(testLoggerSettingsMock)
     def testDescriptorMock = Mock(TestDescriptorWrapper)
     def testResultMock = Mock(TestResultWrapper)
 
@@ -95,9 +95,9 @@ class AbstractThemeSpec extends BaseThemeSpec {
 
     def "test exception text with default settings"() {
         given:
-            testLoggerExtensionMock.showExceptions >> true
-            testLoggerExtensionMock.showCauses >> true
-            testLoggerExtensionMock.showStackTraces >> true
+            testLoggerSettingsMock.showExceptions >> true
+            testLoggerSettingsMock.showCauses >> true
+            testLoggerSettingsMock.showStackTraces >> true
             testDescriptorMock.className >> AbstractThemeSpec.name
             testResultMock.exception >> TEST_EXCEPTION
         when:
@@ -117,10 +117,10 @@ class AbstractThemeSpec extends BaseThemeSpec {
 
     def "test exception text with showFullStackTraces on"() {
         given:
-            testLoggerExtensionMock.showExceptions >> true
-            testLoggerExtensionMock.showCauses >> true
-            testLoggerExtensionMock.showStackTraces >> true
-            testLoggerExtensionMock.showFullStackTraces >> true
+            testLoggerSettingsMock.showExceptions >> true
+            testLoggerSettingsMock.showCauses >> true
+            testLoggerSettingsMock.showStackTraces >> true
+            testLoggerSettingsMock.showFullStackTraces >> true
             testDescriptorMock.className >> AbstractThemeSpec.name
             testResultMock.exception >> TEST_EXCEPTION
         when:
@@ -145,10 +145,10 @@ class AbstractThemeSpec extends BaseThemeSpec {
 
     def "test exception text with showCauses off"() {
         given:
-            testLoggerExtensionMock.showExceptions >> true
-            testLoggerExtensionMock.showCauses >> false
-            testLoggerExtensionMock.showStackTraces >> true
-            testLoggerExtensionMock.showFullStackTraces >> true
+            testLoggerSettingsMock.showExceptions >> true
+            testLoggerSettingsMock.showCauses >> false
+            testLoggerSettingsMock.showStackTraces >> true
+            testLoggerSettingsMock.showFullStackTraces >> true
             testDescriptorMock.className >> AbstractThemeSpec.name
             testResultMock.exception >> TEST_EXCEPTION
         when:
@@ -165,9 +165,9 @@ class AbstractThemeSpec extends BaseThemeSpec {
 
     def "test exception text with showStackTraces off"() {
         given:
-            testLoggerExtensionMock.showExceptions >> true
-            testLoggerExtensionMock.showCauses >> true
-            testLoggerExtensionMock.showStackTraces >> false
+            testLoggerSettingsMock.showExceptions >> true
+            testLoggerSettingsMock.showCauses >> true
+            testLoggerSettingsMock.showStackTraces >> false
             testDescriptorMock.className >> AbstractThemeSpec.name
             testResultMock.exception >> TEST_EXCEPTION
         when:
@@ -182,7 +182,7 @@ class AbstractThemeSpec extends BaseThemeSpec {
 
     def "test exception text with showExceptions off"() {
         given:
-            testLoggerExtensionMock.showExceptions >> false
+            testLoggerSettingsMock.showExceptions >> false
             testDescriptorMock.className >> AbstractThemeSpec.name
             testResultMock.exception >> TEST_EXCEPTION
         when:

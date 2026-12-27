@@ -6,8 +6,8 @@ import spock.lang.Specification
 class TestDescriptorWrapperSpec extends Specification {
 
     def testDescriptorMock = GroovyMock(TestDescriptor)
-    def testLoggerExtensionMock = Mock(TestLoggerExtension)
-    def wrapper = new TestDescriptorWrapper(testDescriptorMock, testLoggerExtensionMock, [
+    def testLoggerSettingsMock = Mock(TestLoggerSettings)
+    def wrapper = new TestDescriptorWrapper(testDescriptorMock, testLoggerSettingsMock, [
         Mock(TestDescriptorWrapper) { displayName >> 'great grand parent' },
         Mock(TestDescriptorWrapper) { displayName >> 'grand parent' },
         Mock(TestDescriptorWrapper) { displayName >> 'parent' },
@@ -43,10 +43,10 @@ class TestDescriptorWrapperSpec extends Specification {
 
     def "display name of top level descriptor is #displayName if actual display name #actualDisplayName, className is #className and showSimpleNames is false"() {
         given:
-            wrapper = new TestDescriptorWrapper(testDescriptorMock, testLoggerExtensionMock, [])
+            wrapper = new TestDescriptorWrapper(testDescriptorMock, testLoggerSettingsMock, [])
             testDescriptorMock.displayName >> actualDisplayName
             testDescriptorMock.className >> className
-            testLoggerExtensionMock.showSimpleNames >> false
+            testLoggerSettingsMock.showSimpleNames >> false
         expect:
             wrapper.displayName == displayName
         where:
@@ -59,10 +59,10 @@ class TestDescriptorWrapperSpec extends Specification {
 
     def "display name of top level descriptor is #displayName when actual display name is #actualDisplayName, className is #className and showSimpleNames is true"() {
         given:
-            wrapper = new TestDescriptorWrapper(testDescriptorMock, testLoggerExtensionMock, [])
+            wrapper = new TestDescriptorWrapper(testDescriptorMock, testLoggerSettingsMock, [])
             testDescriptorMock.displayName >> actualDisplayName
             testDescriptorMock.className >> className
-            testLoggerExtensionMock.showSimpleNames >> true
+            testLoggerSettingsMock.showSimpleNames >> true
         expect:
             wrapper.displayName == displayName
         where:

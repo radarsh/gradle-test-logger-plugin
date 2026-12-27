@@ -13,8 +13,8 @@ class ThemeSwitchingSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger { 
-                        theme 'plain'
-                        slowThreshold 5000 
+                        theme = 'plain'
+                        slowThreshold = 5000 
                     }
                 ''',
                 'clean test'
@@ -38,8 +38,8 @@ class ThemeSwitchingSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger { 
-                        theme 'standard'
-                        slowThreshold 5000 
+                        theme = 'standard'
+                        slowThreshold = 5000 
                     }
                 ''',
                 'clean test --console plain'
@@ -62,8 +62,8 @@ class ThemeSwitchingSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger { 
-                        theme 'standard'
-                        slowThreshold 5000 
+                        theme = 'standard'
+                        slowThreshold = 5000 
                     }
                 ''',
                 'clean test'
@@ -86,8 +86,8 @@ class ThemeSwitchingSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger { 
-                        theme 'mocha'
-                        slowThreshold 5000 
+                        theme = 'mocha'
+                        slowThreshold = 5000 
                     }
                 ''',
                 'clean test'
@@ -110,8 +110,8 @@ class ThemeSwitchingSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger { 
-                        theme 'mocha'
-                        slowThreshold 5000
+                        theme = 'mocha'
+                        slowThreshold = 5000
                     }
                     test.doLast { 
                         System.clearProperty('testlogger.theme') 

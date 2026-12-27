@@ -66,7 +66,7 @@ class StandardTheme extends AbstractTheme {
 
     @Override
     String summaryText(TestDescriptorWrapper descriptor, TestResultWrapper result) {
-        if (!extension.showSummary) {
+        if (!settings.showSummary) {
             return ''
         }
 
@@ -156,7 +156,7 @@ class StandardTheme extends AbstractTheme {
     }
 
     protected String standardStreamTextInternal(String lines, int indent) {
-        if (!extension.showStandardStreams || !lines) {
+        if (!settings.showStandardStreams || !lines) {
             return ''
         }
 
@@ -174,7 +174,7 @@ class StandardTheme extends AbstractTheme {
 
     @Override
     String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest) {
-        if (!extension.showStatistics || (!failures && !slowest)) {
+        if (!settings.showStatistics || (!failures && !slowest)) {
             return ''
         }
 

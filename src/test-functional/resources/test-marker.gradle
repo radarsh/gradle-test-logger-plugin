@@ -9,46 +9,71 @@ boolean getPrintFirstNewLine() {
     project.property('printFirstNewLine').asBoolean()
 }
 
+// Listeners only reference captured local values, never script objects or the project, so that the configuration
+// cache can be used. Values that are only known once the build scripts have run are set in afterEvaluate, which
+// runs before any listener is invoked.
+def level = [LogLevel.LIFECYCLE]
+def firstNewLine = [true]
+def visibility = [:]
+
 tasks.withType(Test) {
+    Test testTask = it as Test
+    String taskPath = testTask.path
     boolean started = false
     def suites = []
 
-    beforeSuite { suite ->
+    testTask.beforeSuite { suite ->
         if (suite.className?.startsWith('com.adarshr') && !started) {
             started = true
-            logger.log markerLevel, '__START__'
+            testTask.logger.log level[0], '__START__'
         }
         if (suite.className?.startsWith('com.adarshr') && !suites.contains(suite.className)) {
-            logger.log markerLevel, "__SUITE=${suite.className}__"
+            testTask.logger.log level[0], "__SUITE=${suite.className}__"
             suites << suite.className
         }
     }
 
-    afterTest { suite, result ->
+    testTask.afterTest { suite, result ->
+        def shown = visibility[taskPath]
+
         if (suite.className.startsWith('com.adarshr') &&
-            result.resultType == TestResult.ResultType.SUCCESS && test.testlogger.showPassed ||
-            result.resultType == TestResult.ResultType.SKIPPED && test.testlogger.showSkipped ||
-            result.resultType == TestResult.ResultType.FAILURE && test.testlogger.showFailed) {
+            result.resultType == TestResult.ResultType.SUCCESS && shown.passed ||
+            result.resultType == TestResult.ResultType.SKIPPED && shown.skipped ||
+            result.resultType == TestResult.ResultType.FAILURE && shown.failed) {
 
-            logger.log markerLevel, "__TEST=${suite.className}:${suite.name}__${printFirstNewLine ? '\n' : ''}"
+            testTask.logger.log level[0], "__TEST=${suite.className}:${suite.name}__${firstNewLine[0] ? '\n' : ''}"
 
-            if (printFirstNewLine) {
-                printFirstNewLine = false
+            if (firstNewLine[0]) {
+                firstNewLine[0] = false
             }
         }
     }
 
-    afterSuite { suite, result ->
+    testTask.afterSuite { suite, result ->
         if (!suite.parent) {
-            logger.log markerLevel, '__SUMMARY__'
+            testTask.logger.log level[0], '__SUMMARY__'
         }
     }
+}
 
-    // Do after evaluate to make sure this listener comes after the plugin's
-    afterEvaluate {
-        afterSuite { suite, result ->
+// Do after evaluate to make sure this listener comes after the plugin's, and to pick up values set by the build scripts
+afterEvaluate {
+    level[0] = markerLevel
+    firstNewLine[0] = printFirstNewLine
+
+    tasks.withType(Test) {
+        Test testTask = it as Test
+        def settings = testTask.extensions.getByName('testlogger')
+
+        visibility[testTask.path] = [
+            passed : settings.showPassed,
+            skipped: settings.showSkipped,
+            failed : settings.showFailed
+        ]
+
+        testTask.afterSuite { suite, result ->
             if (!suite.parent) {
-                logger.log markerLevel, '__END__'
+                testTask.logger.log level[0], '__END__'
             }
         }
     }

@@ -8,16 +8,16 @@ import static org.gradle.api.tasks.testing.TestResult.ResultType.*
 
 class TestResultWrapperSpec extends Specification {
 
-    def testLoggerExtensionMock = Mock(TestLoggerExtension)
+    def testLoggerSettingsMock = Mock(TestLoggerSettings)
     def testResultMock = Mock(TestResult)
-    def wrapper = new TestResultWrapper(testResultMock, testLoggerExtensionMock)
+    def wrapper = new TestResultWrapper(testResultMock, testLoggerSettingsMock)
 
     @Unroll
     def "loggable returns true if result type #resultType is turned on"() {
         given:
-            testLoggerExtensionMock.showPassed >> showPassed
-            testLoggerExtensionMock.showSkipped >> showSkipped
-            testLoggerExtensionMock.showFailed >> showFailed
+            testLoggerSettingsMock.showPassed >> showPassed
+            testLoggerSettingsMock.showSkipped >> showSkipped
+            testLoggerSettingsMock.showFailed >> showFailed
         and:
             testResultMock.resultType >> resultType
             testResultMock.testCount >> totalCount
@@ -37,9 +37,9 @@ class TestResultWrapperSpec extends Specification {
     @Unroll
     def "loggable returns true if result type #resultType is turned off but there are results of other types too"() {
         given:
-            testLoggerExtensionMock.showPassed >> showPassed
-            testLoggerExtensionMock.showSkipped >> showSkipped
-            testLoggerExtensionMock.showFailed >> showFailed
+            testLoggerSettingsMock.showPassed >> showPassed
+            testLoggerSettingsMock.showSkipped >> showSkipped
+            testLoggerSettingsMock.showFailed >> showFailed
             testResultMock.testCount >> totalCount
             testResultMock.successfulTestCount >> successfulCount
             testResultMock.skippedTestCount >> skippedCount
@@ -56,9 +56,9 @@ class TestResultWrapperSpec extends Specification {
     @Unroll
     def "loggable returns false if result type #resultType is turned off"() {
         given:
-            testLoggerExtensionMock.showPassed >> showPassed
-            testLoggerExtensionMock.showSkipped >> showSkipped
-            testLoggerExtensionMock.showFailed >> showFailed
+            testLoggerSettingsMock.showPassed >> showPassed
+            testLoggerSettingsMock.showSkipped >> showSkipped
+            testLoggerSettingsMock.showFailed >> showFailed
         expect:
             !wrapper.loggable
         where:
@@ -71,13 +71,13 @@ class TestResultWrapperSpec extends Specification {
     @Unroll
     def "standardStreamLoggable returns #expected if loggable is true and showStandardStreams is true"() {
         given:
-            testLoggerExtensionMock.showPassed >> true
-            testLoggerExtensionMock.showSkipped >> true
-            testLoggerExtensionMock.showFailed >> true
-            testLoggerExtensionMock.showStandardStreams >> true
-            testLoggerExtensionMock.showPassedStandardStreams >> showPassedStdStr
-            testLoggerExtensionMock.showSkippedStandardStreams >> showSkippedStdStr
-            testLoggerExtensionMock.showFailedStandardStreams >> showFailedStdStr
+            testLoggerSettingsMock.showPassed >> true
+            testLoggerSettingsMock.showSkipped >> true
+            testLoggerSettingsMock.showFailed >> true
+            testLoggerSettingsMock.showStandardStreams >> true
+            testLoggerSettingsMock.showPassedStandardStreams >> showPassedStdStr
+            testLoggerSettingsMock.showSkippedStandardStreams >> showSkippedStdStr
+            testLoggerSettingsMock.showFailedStandardStreams >> showFailedStdStr
             testResultMock.successfulTestCount >> successfulCount
             testResultMock.skippedTestCount >> skippedCount
             testResultMock.failedTestCount >> failedCount
@@ -96,10 +96,10 @@ class TestResultWrapperSpec extends Specification {
     @Unroll
     def "standardStreamLoggable returns false if loggable is #loggable and showStandardStreams is #showStandardStreams"() {
         given:
-            testLoggerExtensionMock.showPassed >> loggable
-            testLoggerExtensionMock.showSkipped >> loggable
-            testLoggerExtensionMock.showFailed >> loggable
-            testLoggerExtensionMock.showStandardStreams >> showStandardStreams
+            testLoggerSettingsMock.showPassed >> loggable
+            testLoggerSettingsMock.showSkipped >> loggable
+            testLoggerSettingsMock.showFailed >> loggable
+            testLoggerSettingsMock.showStandardStreams >> showStandardStreams
             testResultMock.successfulTestCount >> 1
             testResultMock.skippedTestCount >> 1
             testResultMock.failedTestCount >> 1
@@ -117,7 +117,7 @@ class TestResultWrapperSpec extends Specification {
         given:
             testResultMock.endTime >> 20000
             testResultMock.startTime >> 10000
-            testLoggerExtensionMock.slowThreshold >> slowThreshold
+            testLoggerSettingsMock.slowThreshold >> slowThreshold
         expect:
             wrapper.tooSlow == result
         where:
@@ -135,10 +135,10 @@ class TestResultWrapperSpec extends Specification {
             testResultMock.successfulTestCount >> 1
             testResultMock.failedTestCount >> 1
             testResultMock.skippedTestCount >> 1
-            testLoggerExtensionMock.slowThreshold >> slowThreshold
-            testLoggerExtensionMock.showOnlySlow >> showOnlySlow
-            testLoggerExtensionMock.showFailed >> showFailed
-            testLoggerExtensionMock.showPassed >> showPassed
+            testLoggerSettingsMock.slowThreshold >> slowThreshold
+            testLoggerSettingsMock.showOnlySlow >> showOnlySlow
+            testLoggerSettingsMock.showFailed >> showFailed
+            testLoggerSettingsMock.showPassed >> showPassed
         expect:
             wrapper.isLoggable() == result
         where:
@@ -158,7 +158,7 @@ class TestResultWrapperSpec extends Specification {
         given:
             testResultMock.endTime >> 20000
             testResultMock.startTime >> 10000
-            testLoggerExtensionMock.slowThreshold >> slowThreshold
+            testLoggerSettingsMock.slowThreshold >> slowThreshold
         expect:
             wrapper.mediumSlow == result
         where:
@@ -179,10 +179,10 @@ class TestResultWrapperSpec extends Specification {
     @Unroll
     def "loggable returns true if test is too slow but the type is disabled"() {
         given:
-            testLoggerExtensionMock.showPassed >> showPassed
-            testLoggerExtensionMock.showSkipped >> showSkipped
-            testLoggerExtensionMock.showFailed >> showFailed
-            testLoggerExtensionMock.showOnlySlow >> true
+            testLoggerSettingsMock.showPassed >> showPassed
+            testLoggerSettingsMock.showSkipped >> showSkipped
+            testLoggerSettingsMock.showFailed >> showFailed
+            testLoggerSettingsMock.showOnlySlow >> true
             testResultMock.successfulTestCount >> successfulCount
             testResultMock.skippedTestCount >> skippedCount
             testResultMock.failedTestCount >> failedCount

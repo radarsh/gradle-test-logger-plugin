@@ -19,7 +19,7 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
     Theme theme
 
     def setup() {
-        theme = new MochaParallelTheme(testLoggerExtensionMock)
+        theme = new MochaParallelTheme(testLoggerSettingsMock)
     }
 
     def cleanup() {
@@ -55,10 +55,10 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
     def "after test with result type failure and showExceptions true"() {
         given:
             System.setProperty('os.name', 'Linux')
-            testLoggerExtensionMock.showExceptions >> true
-            testLoggerExtensionMock.showStackTraces >> true
-            testLoggerExtensionMock.showCauses >> true
-            theme = new MochaParallelTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showExceptions >> true
+            testLoggerSettingsMock.showStackTraces >> true
+            testLoggerSettingsMock.showCauses >> true
+            theme = new MochaParallelTheme(testLoggerSettingsMock)
         and:
             testResultMock.resultType >> FAILURE
             testResultMock.exception >> exception
@@ -78,10 +78,10 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
 
     def "exception text when showExceptions is true"() {
         given:
-            testLoggerExtensionMock.showExceptions >> true
-            testLoggerExtensionMock.showStackTraces >> true
-            testLoggerExtensionMock.showCauses >> true
-            theme = new MochaParallelTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showExceptions >> true
+            testLoggerSettingsMock.showStackTraces >> true
+            testLoggerSettingsMock.showCauses >> true
+            theme = new MochaParallelTheme(testLoggerSettingsMock)
         and:
             testResultMock.resultType >> FAILURE
             testResultMock.exception >> exception
@@ -99,7 +99,7 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
 
     def "exception text when showExceptions is false"() {
         given:
-            testLoggerExtensionMock.showExceptions >> false
+            testLoggerSettingsMock.showExceptions >> false
             testResultMock.resultType >> FAILURE
             testDescriptorMock.displayName >> 'floppy test'
         expect:
@@ -108,7 +108,7 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
 
     def "exception text when showExceptions is true but exception is null"() {
         given:
-            testLoggerExtensionMock.showExceptions >> true
+            testLoggerSettingsMock.showExceptions >> true
             testResultMock.resultType >> FAILURE
             testResultMock.exception >> null
             testDescriptorMock.displayName >> 'exception is null test'
@@ -155,7 +155,7 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
     @Unroll
     def "summary text given #success success, #failure failed and #skipped skipped tests"() {
         given:
-            testLoggerExtensionMock.showSummary >> true
+            testLoggerSettingsMock.showSummary >> true
             testResultMock.successfulTestCount >> success
             testResultMock.failedTestCount >> failure
             testResultMock.skippedTestCount >> skipped
@@ -163,7 +163,7 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
             testResultMock.duration >> '10s'
             testResultMock.resultType >> (failure ? FAILURE : SUCCESS) // what Gradle would do
         and:
-            theme = new MochaParallelTheme(testLoggerExtensionMock)
+            theme = new MochaParallelTheme(testLoggerSettingsMock)
         when:
             def actual = theme.summaryText(testDescriptorMock, testResultMock)
         then:
@@ -196,8 +196,8 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
 
     def "standard stream text"() {
         given:
-            testLoggerExtensionMock.showStandardStreams >> true
-            theme = new MochaParallelTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showStandardStreams >> true
+            theme = new MochaParallelTheme(testLoggerSettingsMock)
         expect:
             theme.testStandardStreamText(testDescriptorMock, streamLines, testResultMock) ==
                 '''|[grey]
@@ -208,16 +208,16 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
 
     def "standard stream text when showStandardStreams is false"() {
         given:
-            testLoggerExtensionMock.showStandardStreams >> false
-            theme = new MochaParallelTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showStandardStreams >> false
+            theme = new MochaParallelTheme(testLoggerSettingsMock)
         expect:
             !theme.testStandardStreamText(testDescriptorMock, streamLines, testResultMock)
     }
 
     def "suite stream text"() {
         given:
-            testLoggerExtensionMock.showStandardStreams >> true
-            theme = new MochaParallelTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showStandardStreams >> true
+            theme = new MochaParallelTheme(testLoggerSettingsMock)
         expect:
             theme.suiteStandardStreamText(testDescriptorMock, streamLines, testResultMock) ==
                 '''|[grey]
@@ -228,8 +228,8 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
 
     def "suite stream text when showStandardStreams is false"() {
         given:
-            testLoggerExtensionMock.showStandardStreams >> false
-            theme = new MochaParallelTheme(testLoggerExtensionMock)
+            testLoggerSettingsMock.showStandardStreams >> false
+            theme = new MochaParallelTheme(testLoggerSettingsMock)
         expect:
             !theme.suiteStandardStreamText(testDescriptorMock, streamLines, testResultMock)
     }

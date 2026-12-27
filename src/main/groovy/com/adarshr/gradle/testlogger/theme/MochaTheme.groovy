@@ -88,7 +88,7 @@ class MochaTheme extends AbstractTheme {
     }
 
     protected String summaryText(TestDescriptorWrapper descriptor, TestResultWrapper result, int indent) {
-        if (!extension.showSummary) {
+        if (!settings.showSummary) {
             return ''
         }
 
@@ -165,7 +165,7 @@ class MochaTheme extends AbstractTheme {
     }
 
     protected String standardStreamTextInternal(String lines, int indent) {
-        if (!extension.showStandardStreams || !lines) {
+        if (!settings.showStandardStreams || !lines) {
             return ''
         }
 
@@ -183,7 +183,7 @@ class MochaTheme extends AbstractTheme {
 
     @Override
     String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest) {
-        if (!extension.showStatistics || (!failures && !slowest)) {
+        if (!settings.showStatistics || (!failures && !slowest)) {
             return ''
         }
 

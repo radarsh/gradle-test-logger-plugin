@@ -1,0 +1,37 @@
+plugins {
+    id 'groovy'
+    id 'java-gradle-plugin'
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Compile the plugin from source so this build can apply it as a regular plugin (no GroovyScriptEngine, no
+// custom class loader), which keeps the configuration cache working for this build.
+sourceSets {
+    main {
+        groovy {
+            srcDirs = ['../src/main/groovy']
+        }
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+dependencies {
+    implementation gradleApi()
+    implementation localGroovy()
+    implementation 'org.fusesource.jansi:jansi:2.4.3'
+}
+
+gradlePlugin {
+    plugins {
+        testLoggerPlugin {
+            id = 'com.adarshr.test-logger'
+            implementationClass = 'com.adarshr.gradle.testlogger.TestLoggerPlugin'
+        }
+    }
+}

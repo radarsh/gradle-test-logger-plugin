@@ -12,7 +12,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'sample-spock-tests',
-                'testlogger { slowThreshold 5000 }',
+                'testlogger { slowThreshold = 5000 }',
                 'test --tests *FirstSpec --tests *SecondSpec'
             )
         then:
@@ -66,8 +66,8 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests',
                 '''
                     testlogger {
-                        slowThreshold 5000
-                        showExceptions false 
+                        slowThreshold = 5000
+                        showExceptions = false 
                     }
                 ''',
                 'test --tests *FirstSpec*fail'
@@ -88,7 +88,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'sample-junit4-tests',
-                'testlogger { slowThreshold 5000 }',
+                'testlogger { slowThreshold = 5000 }',
                 'test --tests *First*'
             )
         then:
@@ -114,7 +114,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'sample-junit5-vintage-tests',
-                'testlogger { slowThreshold 5000 }',
+                'testlogger { slowThreshold = 5000 }',
                 'test --tests *First*'
             )
         then:
@@ -140,7 +140,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'sample-junit5-jupiter-tests',
-                'testlogger { slowThreshold 5000 }',
+                'testlogger { slowThreshold = 5000 }',
                 'test --tests *First*'
             )
         then:
@@ -166,7 +166,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'sample-junit5-jupiter-tests',
-                'testlogger { slowThreshold 5000 }',
+                'testlogger { slowThreshold = 5000 }',
                 'test --tests *ParamTest'
             )
         then:
@@ -189,7 +189,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'sample-junit5-jupiter-nested-tests',
-                'testlogger { slowThreshold 5000 }',
+                'testlogger { slowThreshold = 5000 }',
                 'test'
             )
         then:
@@ -220,7 +220,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'sample-junit5-jupiter-deep-nested-tests',
-                'testlogger { slowThreshold 5000 }',
+                'testlogger { slowThreshold = 5000 }',
                 'clean test'
             )
         then:
@@ -247,9 +247,9 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-junit5-jupiter-deep-nested-tests',
                 '''
                     testlogger { 
-                        slowThreshold 5000
-                        showStandardStreams true
-                        theme 'standard' 
+                        slowThreshold = 5000
+                        showStandardStreams = true
+                        theme = 'standard' 
                     }
                 ''',
                 'test'
@@ -290,9 +290,9 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-junit5-jupiter-deep-nested-tests',
                 '''
                     testlogger { 
-                        slowThreshold 5000
-                        showStandardStreams true
-                        theme 'mocha' 
+                        slowThreshold = 5000
+                        showStandardStreams = true
+                        theme = 'mocha' 
                     }
                 ''',
                 'test'
@@ -333,9 +333,9 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-junit5-jupiter-deep-nested-tests',
                 '''
                     testlogger { 
-                        slowThreshold 5000
-                        showStandardStreams true
-                        theme 'standard-parallel' 
+                        slowThreshold = 5000
+                        showStandardStreams = true
+                        theme = 'standard-parallel' 
                     }
                 ''',
                 'test'
@@ -369,8 +369,8 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-junit5-jupiter-deep-nested-tests',
                 '''
                     testlogger { 
-                        showSimpleNames true
-                        slowThreshold 5000
+                        showSimpleNames = true
+                        slowThreshold = 5000
                     }
                 ''',
                 'test'
@@ -448,7 +448,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'sample-testng-tests',
-                'testlogger { slowThreshold 5000 }',
+                'testlogger { slowThreshold = 5000 }',
                 'test --tests *First*'
             )
         then:
@@ -476,9 +476,9 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger { 
-                        theme 'plain' 
-                        showSimpleNames true
-                        slowThreshold 5000
+                        theme = 'plain' 
+                        showSimpleNames = true
+                        slowThreshold = 5000
                     }
                 ''',
                 'test'
@@ -498,7 +498,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'sample-spock-tests',
-                'testlogger { slowThreshold 5000 }',
+                'testlogger { slowThreshold = 5000 }',
                 'test --tests *SecondSpec*pass'
             )
         then:
@@ -519,8 +519,8 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger { 
-                        theme 'plain' 
-                        slowThreshold 5000
+                        theme = 'plain' 
+                        slowThreshold = 5000
                     }
                     tasks.register('anotherTask', Test) {
                         useJUnitPlatform()
@@ -546,7 +546,7 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         when:
             def result = run(
                 'slow-spock-test',
-                'testlogger { slowThreshold 1000 }',
+                'testlogger { slowThreshold = 1000 }',
                 'test'
             )
         then:
@@ -568,8 +568,8 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger { 
-                        showSummary false
-                        slowThreshold 5000
+                        showSummary = false
+                        slowThreshold = 5000
                     }
                 ''',
                 'test'
@@ -589,8 +589,8 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger { 
-                        showStandardStreams true
-                        slowThreshold 5000
+                        showStandardStreams = true
+                        slowThreshold = 5000
                     }
                 ''',
                 'test'
@@ -629,8 +629,8 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests-system-exit',
                 '''
                     testlogger { 
-                        showStandardStreams true
-                        slowThreshold 5000
+                        showStandardStreams = true
+                        slowThreshold = 5000
                     }
                 ''',
                 'test --tests *SecondSpec'
@@ -653,8 +653,8 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests-system-exit',
                 '''
                     testlogger { 
-                        showStandardStreams true
-                        slowThreshold 5000
+                        showStandardStreams = true
+                        slowThreshold = 5000
                     }
                 ''',
                 'test --tests *FirstSpec'
@@ -691,9 +691,9 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests',
                 '''
                     testlogger { 
-                        showPassed false
-                        showExceptions false
-                        slowThreshold 5000
+                        showPassed = false
+                        showExceptions = false
+                        slowThreshold = 5000
                     }
                 ''',
                 'test --tests *FirstSpec --tests *SecondSpec'
@@ -729,10 +729,10 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests',
                 '''
                     testlogger { 
-                        showPassed false
-                        showSkipped false
-                        showExceptions false
-                        slowThreshold 5000
+                        showPassed = false
+                        showSkipped = false
+                        showExceptions = false
+                        slowThreshold = 5000
                     }
                 ''',
                 'test --tests *FirstSpec --tests *SecondSpec'
@@ -766,11 +766,11 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests',
                 '''
                     testlogger { 
-                        showPassed false
-                        showSkipped false
-                        showFailed false
-                        showExceptions false
-                        slowThreshold 5000
+                        showPassed = false
+                        showSkipped = false
+                        showFailed = false
+                        showExceptions = false
+                        slowThreshold = 5000
                     }
                 ''',
                 'test --tests *FirstSpec --tests *SecondSpec'
@@ -796,11 +796,11 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests',
                 '''
                     testlogger { 
-                        showPassed false
-                        showSkipped false
-                        showExceptions false
-                        showStandardStreams true
-                        slowThreshold 5000
+                        showPassed = false
+                        showSkipped = false
+                        showExceptions = false
+                        showStandardStreams = true
+                        slowThreshold = 5000
                     }
                 ''',
                 'test --tests *FirstSpec'
@@ -846,11 +846,11 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests',
                 '''
                     testlogger {
-                        showPassed false
-                        showSkipped true
-                        showFailed false
-                        showStandardStreams true
-                        slowThreshold 5000
+                        showPassed = false
+                        showSkipped = true
+                        showFailed = false
+                        showStandardStreams = true
+                        slowThreshold = 5000
                     }
                 ''',
                 'test --tests *FirstSpec --tests *ThirdSpec'
@@ -888,9 +888,9 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests',
                 '''
                     testlogger {
-                        showStandardStreams true
-                        showPassedStandardStreams false
-                        slowThreshold 5000
+                        showStandardStreams = true
+                        showPassedStandardStreams = false
+                        slowThreshold = 5000
                     }
                 ''',
                 'test --tests *FirstSpec'
@@ -947,10 +947,10 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'sample-spock-tests',
                 '''
                     testlogger {
-                        showStandardStreams true
-                        showPassedStandardStreams false
-                        showFailedStandardStreams false
-                        slowThreshold 5000
+                        showStandardStreams = true
+                        showPassedStandardStreams = false
+                        showFailedStandardStreams = false
+                        slowThreshold = 5000
                     }
                 ''',
                 'test --tests *FirstSpec'
@@ -999,9 +999,9 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                 'single-spock-test',
                 '''
                     testlogger {
-                        theme 'plain'
-                        logLevel 'quiet'
-                        slowThreshold 5000
+                        theme = 'plain'
+                        logLevel = 'quiet'
+                        slowThreshold = 5000
                     }
                     markerLevel = 'quiet'
                 ''',
@@ -1022,13 +1022,13 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
         given:
             def buildFragment = '''
                 testlogger { 
-                    theme 'standard' 
+                    theme = 'standard' 
                 }
                 test {
                     useJUnitPlatform()
                     testlogger {
-                        theme 'plain'
-                        slowThreshold 5000
+                        theme = 'plain'
+                        slowThreshold = 5000
                     }
                 }
                 task anotherTask(type: Test) {
@@ -1036,8 +1036,8 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
                     testClassesDirs = testing.suites.test.sources.output.classesDirs
                     classpath = testing.suites.test.sources.runtimeClasspath
                     testlogger {
-                        theme 'plain-parallel'
-                        slowThreshold 5000
+                        theme = 'plain-parallel'
+                        slowThreshold = 5000
                     }
                 }
             '''

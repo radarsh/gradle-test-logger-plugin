@@ -20,7 +20,7 @@ import static org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_OUT
 
 @CompileStatic
 @SuppressWarnings('unused')
-class TestLoggerExtension extends TestLoggerExtensionProperties {
+class TestLoggerExtension implements TestLoggerSettings {
 
     private final Property<ThemeType> theme
     private final Property<LogLevel> logLevel
@@ -272,113 +272,157 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
     }
 
     /**
-     * Test logger theme. Defaults to 'standard'.
+     * Test logger theme. Defaults to {@code 'standard'}.
      *
-     * @param theme the theme.
+     * @param theme the theme name, e.g. {@code 'mocha'}
      */
     void setTheme(String theme) {
         this.theme.set(ThemeType.fromName(theme))
     }
 
-    @Override
+    /**
+     * Test logger theme. Defaults to {@link ThemeType#STANDARD}.
+     *
+     * @param theme the theme
+     */
     void setTheme(ThemeType theme) {
         this.theme.set(theme)
     }
 
     /**
-     * Log level used to print the messages. Defaults to 'lifecycle'.
-     * @param logLevel the log level.
+     * Log level used to print the messages. Defaults to {@code 'lifecycle'}.
+     *
+     * @param logLevel the log level name, e.g. {@code 'quiet'}
      */
     void setLogLevel(String logLevel) {
         this.logLevel.set(LogLevel.valueOf(logLevel.toUpperCase()))
     }
 
-    @Override
+    /**
+     * Log level used to print the messages. Defaults to {@link LogLevel#LIFECYCLE}.
+     *
+     * @param logLevel the log level
+     */
     void setLogLevel(LogLevel logLevel) {
         this.logLevel.set(logLevel)
     }
 
-    @Override
+    /**
+     * Whether exception information is to be shown. Defaults to true.
+     */
     void setShowExceptions(Boolean showExceptions) {
         this.showExceptions.set(showExceptions)
     }
 
-    @Override
+    /**
+     * Whether causes of exceptions are to be shown. Defaults to true.
+     */
     void setShowCauses(Boolean showCauses) {
         this.showCauses.set(showCauses)
     }
 
-    @Override
+    /**
+     * Whether exception stack traces are to be shown. Defaults to true.
+     */
     void setShowStackTraces(Boolean showStackTraces) {
         this.showStackTraces.set(showStackTraces)
     }
 
-    @Override
+    /**
+     * Whether full (unfiltered) stack traces are to be shown. Defaults to false.
+     */
     void setShowFullStackTraces(Boolean showFullStackTraces) {
         this.showFullStackTraces.set(showFullStackTraces)
     }
 
-    @Override
+    /**
+     * Threshold in milliseconds to highlight slow tests. Defaults to 2000 milliseconds.
+     */
     void setSlowThreshold(Long slowThreshold) {
         this.slowThreshold.set(slowThreshold)
     }
 
-    @Override
+    /**
+     * Whether a summary of tests is shown in the end. Defaults to true.
+     */
     void setShowSummary(Boolean showSummary) {
         this.showSummary.set(showSummary)
     }
 
-    @Override
+    /**
+     * Whether test statistics are shown in the end. Defaults to true.
+     */
     void setShowStatistics(Boolean showStatistics) {
         this.showStatistics.set(showStatistics)
     }
 
-    @Override
+    /**
+     * Whether a combined summary of all test tasks is shown at the end of the build. Only printed when two or more
+     * test tasks ran. Takes effect when set on the root project or as a system property. Defaults to true.
+     */
     void setShowAggregateSummary(Boolean showAggregateSummary) {
         this.showAggregateSummary.set(showAggregateSummary)
     }
 
-    @Override
+    /**
+     * Whether standard streams are to be shown. Defaults to false.
+     */
     void setShowStandardStreams(Boolean showStandardStreams) {
         this.showStandardStreams.set(showStandardStreams)
     }
 
-    @Override
+    /**
+     * Whether standard streams for passed tests are to be shown. Defaults to true.
+     */
     void setShowPassedStandardStreams(Boolean showPassedStandardStreams) {
         this.showPassedStandardStreams.set(showPassedStandardStreams)
     }
 
-    @Override
+    /**
+     * Whether standard streams for skipped tests are to be shown. Defaults to true.
+     */
     void setShowSkippedStandardStreams(Boolean showSkippedStandardStreams) {
         this.showSkippedStandardStreams.set(showSkippedStandardStreams)
     }
 
-    @Override
+    /**
+     * Whether standard streams for failed tests are to be shown. Defaults to true.
+     */
     void setShowFailedStandardStreams(Boolean showFailedStandardStreams) {
         this.showFailedStandardStreams.set(showFailedStandardStreams)
     }
 
-    @Override
+    /**
+     * Whether passed tests should be shown. Defaults to true.
+     */
     void setShowPassed(Boolean showPassed) {
         this.showPassed.set(showPassed)
     }
 
-    @Override
+    /**
+     * Whether skipped tests should be shown. Defaults to true.
+     */
     void setShowSkipped(Boolean showSkipped) {
         this.showSkipped.set(showSkipped)
     }
 
-    @Override
+    /**
+     * Whether failed tests should be shown. Defaults to true.
+     */
     void setShowFailed(Boolean showFailed) {
         this.showFailed.set(showFailed)
     }
 
-    @Override
+    /**
+     * Whether simple class names should be used for displaying test suites. Defaults to false.
+     */
     void setShowSimpleNames(Boolean showSimpleNames) {
         this.showSimpleNames.set(showSimpleNames)
     }
 
-    @Override
+    /**
+     * Whether only slow tests should be shown. Defaults to false.
+     */
     void setShowOnlySlow(Boolean showOnlySlow) {
         this.showOnlySlow.set(showOnlySlow)
     }

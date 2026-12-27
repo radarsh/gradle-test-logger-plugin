@@ -47,7 +47,7 @@ class AggregateSummarySpec extends AbstractFunctionalSpec {
 
     def "aggregate summary uses the theme of the root project"() {
         when:
-            def result = run(PROJECT, "testlogger { theme 'standard' }", 'clean test')
+            def result = run(PROJECT, "testlogger { theme = 'standard' }", 'clean test')
         then:
             result.output.contains(render("[erase-ahead,bold]Overall summary[/]"))
             result.output.contains(render("[erase-ahead,bold,green]SUCCESS: [default]Executed 5 tests"))
@@ -65,7 +65,7 @@ class AggregateSummarySpec extends AbstractFunctionalSpec {
 
     def "aggregate summary can be disabled in the root project"() {
         when:
-            def result = run(PROJECT, 'testlogger { showAggregateSummary false }', 'clean test --console=plain')
+            def result = run(PROJECT, 'testlogger { showAggregateSummary = false }', 'clean test --console=plain')
         then:
             result.output.contains('BUILD SUCCESSFUL')
             !result.output.contains('Overall summary')

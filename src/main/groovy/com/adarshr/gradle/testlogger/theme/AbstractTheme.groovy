@@ -2,7 +2,7 @@ package com.adarshr.gradle.testlogger.theme
 
 import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
-import com.adarshr.gradle.testlogger.TestLoggerExtension
+import com.adarshr.gradle.testlogger.TestLoggerSettings
 import com.adarshr.gradle.testlogger.TestResultWrapper
 import groovy.transform.CompileStatic
 import groovy.transform.stc.ClosureParams
@@ -18,10 +18,10 @@ import static org.gradle.api.tasks.testing.TestResult.ResultType.SUCCESS
 @CompileStatic
 abstract class AbstractTheme implements Theme {
 
-    protected final TestLoggerExtension extension
+    protected final TestLoggerSettings settings
 
-    protected AbstractTheme(TestLoggerExtension extension) {
-        this.extension = extension
+    protected AbstractTheme(TestLoggerSettings settings) {
+        this.settings = settings
     }
 
     @Override
@@ -108,13 +108,13 @@ abstract class AbstractTheme implements Theme {
     protected String exceptionText(TestDescriptorWrapper descriptor, TestResultWrapper result, int indent) {
         def line = new StringBuilder()
 
-        if (!extension.showExceptions || result.exception == null) {
+        if (!settings.showExceptions || result.exception == null) {
             return line
         }
 
         line << "${lineSeparator()}${lineSeparator()}"
 
-        new StackTracePrinter(descriptor, ' ' * indent, line, extension)
+        new StackTracePrinter(descriptor, ' ' * indent, line, settings)
             .printStackTrace(result.exception)
             .toString()
     }
@@ -124,13 +124,13 @@ abstract class AbstractTheme implements Theme {
         final TestDescriptorWrapper descriptor
         final String indentation
         final StringBuilder line
-        final TestLoggerExtension extension
+        final TestLoggerSettings settings
 
-        StackTracePrinter(TestDescriptorWrapper descriptor, String indentation, StringBuilder line, TestLoggerExtension extension) {
+        StackTracePrinter(TestDescriptorWrapper descriptor, String indentation, StringBuilder line, TestLoggerSettings settings) {
             this.descriptor = descriptor
             this.indentation = indentation
             this.line = line
-            this.extension = extension
+            this.settings = settings
         }
 
         StackTracePrinter printStackTrace(Throwable exception, List<StackTraceElement> parentStackTrace = [], boolean cause = false) {
@@ -141,7 +141,7 @@ abstract class AbstractTheme implements Theme {
             line << message(exception, cause)
             line << lineSeparator()
 
-            if (!extension.showStackTraces) {
+            if (!settings.showStackTraces) {
                 return this
             }
 
@@ -150,7 +150,7 @@ abstract class AbstractTheme implements Theme {
             line << stackTrace(filteredTrace, countCommonFrames(parentStackTrace, filteredTrace))
             line << lineSeparator()
 
-            if (extension.showCauses && exception.cause) {
+            if (settings.showCauses && exception.cause) {
                 printStackTrace(exception.cause, filteredTrace, true)
             }
 
@@ -198,7 +198,7 @@ abstract class AbstractTheme implements Theme {
         }
 
         List<StackTraceElement> filter(StackTraceElement[] stackTrace) {
-            if (extension.showFullStackTraces) {
+            if (settings.showFullStackTraces) {
                 return stackTrace.toList()
             }
 

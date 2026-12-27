@@ -2,7 +2,7 @@ package com.adarshr.gradle.testlogger.logger
 
 import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
-import com.adarshr.gradle.testlogger.TestLoggerExtension
+import com.adarshr.gradle.testlogger.TestLoggerSettings
 import com.adarshr.gradle.testlogger.TestResultWrapper
 import com.adarshr.gradle.testlogger.theme.Theme
 import groovy.transform.CompileDynamic
@@ -22,21 +22,21 @@ class TestLoggerAdapter implements TestLogger {
     protected final Theme theme
     protected final ConsoleLogger logger
     protected final OutputCollector outputCollector
-    protected final TestLoggerExtension testLoggerExtension
+    protected final TestLoggerSettings testLoggerSettings
     private final Deque<TestDescriptorWrapper> ancestors
     private final Map<String, TestDescriptorWrapper> descriptorCache = new ConcurrentHashMap<>()
     private final Queue<TaskTestSummary.FailedTest> failedTests = new ConcurrentLinkedQueue<>()
     private final String taskPath
     private final Provider<TestLoggerSummaryService> summaryService
 
-    TestLoggerAdapter(Logger logger, TestLoggerExtension testLoggerExtension, Theme theme) {
-        this(logger, testLoggerExtension, theme, null, null)
+    TestLoggerAdapter(Logger logger, TestLoggerSettings testLoggerSettings, Theme theme) {
+        this(logger, testLoggerSettings, theme, null, null)
     }
 
-    TestLoggerAdapter(Logger logger, TestLoggerExtension testLoggerExtension, Theme theme, String taskPath,
+    TestLoggerAdapter(Logger logger, TestLoggerSettings testLoggerSettings, Theme theme, String taskPath,
                       Provider<TestLoggerSummaryService> summaryService) {
-        this.logger = new ConsoleLogger(logger, testLoggerExtension.logLevel)
-        this.testLoggerExtension = testLoggerExtension
+        this.logger = new ConsoleLogger(logger, testLoggerSettings.logLevel)
+        this.testLoggerSettings = testLoggerSettings
         this.theme = theme
         this.outputCollector = new OutputCollector()
         this.taskPath = taskPath
@@ -109,7 +109,7 @@ class TestLoggerAdapter implements TestLogger {
 
     @Override
     void onOutput(TestDescriptor descriptor, TestOutputEvent outputEvent) {
-        if (testLoggerExtension.showStandardStreams) {
+        if (testLoggerSettings.showStandardStreams) {
             outputCollector.collect(checkAndWrap(descriptor), outputEvent.message)
         }
     }
@@ -124,11 +124,11 @@ class TestLoggerAdapter implements TestLogger {
     }
 
     protected TestDescriptorWrapper wrap(TestDescriptor descriptor) {
-        new TestDescriptorWrapper(descriptor, testLoggerExtension, ancestors.toList().reverse())
+        new TestDescriptorWrapper(descriptor, testLoggerSettings, ancestors.toList().reverse())
     }
 
     protected TestResultWrapper wrap(TestResult result) {
-        new TestResultWrapper(result, testLoggerExtension)
+        new TestResultWrapper(result, testLoggerSettings)
     }
 
     protected boolean isGradleSuite(String name) {
