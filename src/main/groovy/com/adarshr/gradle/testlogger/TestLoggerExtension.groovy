@@ -6,6 +6,7 @@ import groovy.transform.PackageScope
 import org.gradle.api.Project
 import org.gradle.api.logging.LogLevel
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.testing.Test
@@ -30,6 +31,7 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
     private final Property<Long> slowThreshold
     private final Property<Boolean> showSummary
     private final Property<Boolean> showStatistics
+    private final Property<Boolean> showAggregateSummary
     private final Property<Boolean> showStandardStreams
     private final Property<Boolean> showPassedStandardStreams
     private final Property<Boolean> showSkippedStandardStreams
@@ -55,6 +57,7 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
         this.slowThreshold = project.objects.property(Long)
         this.showSummary = project.objects.property(Boolean)
         this.showStatistics = project.objects.property(Boolean)
+        this.showAggregateSummary = project.objects.property(Boolean)
         this.showStandardStreams = project.objects.property(Boolean)
         this.showPassedStandardStreams = project.objects.property(Boolean)
         this.showSkippedStandardStreams = project.objects.property(Boolean)
@@ -155,6 +158,14 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
             .getOrElse(true)
     }
 
+    Boolean getShowAggregateSummary() {
+        providers.systemProperty('testlogger.showAggregateSummary')
+            .map { Boolean.valueOf(it) }
+            .orElse(showAggregateSummary)
+            .orElse(projectExtension.@showAggregateSummary)
+            .getOrElse(true)
+    }
+
     Boolean getShowStandardStreams() {
         providers.systemProperty('testlogger.showStandardStreams')
             .map { Boolean.valueOf(it) }
@@ -232,6 +243,30 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
     }
 
     @PackageScope
+    Provider<ThemeType> projectThemeProvider() {
+        providers.systemProperty('testlogger.theme')
+            .map { ThemeType.fromName(it) }
+            .orElse(theme)
+            .orElse(STANDARD)
+    }
+
+    @PackageScope
+    Provider<LogLevel> projectLogLevelProvider() {
+        providers.systemProperty('testlogger.logLevel')
+            .map { LogLevel.valueOf(it.toUpperCase()) }
+            .orElse(logLevel)
+            .orElse(LIFECYCLE)
+    }
+
+    @PackageScope
+    Provider<Boolean> projectShowAggregateSummaryProvider() {
+        providers.systemProperty('testlogger.showAggregateSummary')
+            .map { Boolean.valueOf(it) }
+            .orElse(showAggregateSummary)
+            .orElse(true)
+    }
+
+    @PackageScope
     void setOriginalTestLoggingEvents(Set<TestLogEvent> events) {
         this.originalTestLoggingEvents.value(events).finalizeValue()
     }
@@ -296,6 +331,11 @@ class TestLoggerExtension extends TestLoggerExtensionProperties {
     @Override
     void setShowStatistics(Boolean showStatistics) {
         this.showStatistics.set(showStatistics)
+    }
+
+    @Override
+    void setShowAggregateSummary(Boolean showAggregateSummary) {
+        this.showAggregateSummary.set(showAggregateSummary)
     }
 
     @Override

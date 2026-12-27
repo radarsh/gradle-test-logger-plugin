@@ -17,6 +17,12 @@ class ThemeFactory {
         resolveThemeType(startParameter, test, extension).themeClass.newInstance(extension)
     }
 
+    static Theme getTheme(ThemeType themeType, boolean plainConsole) {
+        ThemeType resolved = plainConsole ? PLAIN : themeType
+
+        resolved.themeClass.getDeclaredConstructor(TestLoggerExtension).newInstance([null] as Object[])
+    }
+
     private static ThemeType resolveThemeType(StartParameter startParameter, Test test, TestLoggerExtension extension) {
         ThemeType themeType = extension.theme
 

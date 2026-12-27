@@ -1,12 +1,19 @@
 package com.adarshr.gradle.testlogger.theme
 
+import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
 import com.adarshr.gradle.testlogger.TestLoggerExtension
 import com.adarshr.gradle.testlogger.TestResultWrapper
 import groovy.transform.CompileStatic
+import groovy.transform.stc.ClosureParams
+import groovy.transform.stc.SimpleType
+import org.gradle.api.tasks.testing.TestResult.ResultType
 
 import static com.adarshr.gradle.testlogger.util.RendererUtils.escape
+import static com.adarshr.gradle.testlogger.util.TimeUtils.humanDuration
 import static java.lang.System.lineSeparator
+import static org.gradle.api.tasks.testing.TestResult.ResultType.FAILURE
+import static org.gradle.api.tasks.testing.TestResult.ResultType.SUCCESS
 
 @CompileStatic
 abstract class AbstractTheme implements Theme {
@@ -49,6 +56,54 @@ abstract class AbstractTheme implements Theme {
     }
 
     protected abstract testStandardStreamTextInternal(TestDescriptorWrapper descriptor, String lines)
+
+    protected static ResultType overallResultType(List<TaskTestSummary> summaries) {
+        summaries.any { it.resultType == FAILURE } ? FAILURE : SUCCESS
+    }
+
+    protected static long totalTests(List<TaskTestSummary> summaries) {
+        (long) summaries.sum(0L) { TaskTestSummary it -> it.testCount }
+    }
+
+    protected static long totalFailed(List<TaskTestSummary> summaries) {
+        (long) summaries.sum(0L) { TaskTestSummary it -> it.failedTestCount }
+    }
+
+    protected static long totalSkipped(List<TaskTestSummary> summaries) {
+        (long) summaries.sum(0L) { TaskTestSummary it -> it.skippedTestCount }
+    }
+
+    protected static String wallDuration(List<TaskTestSummary> summaries) {
+        long start = summaries.collect { it.startTime }.min()
+        long end = summaries.collect { it.endTime }.max()
+
+        humanDuration(end - start)
+    }
+
+    protected static List<String> breakdown(long failed, long skipped) {
+        List<String> breakdown = []
+
+        if (failed) {
+            breakdown << "${failed} failed".toString()
+        }
+
+        if (skipped) {
+            breakdown << "${skipped} skipped".toString()
+        }
+
+        breakdown
+    }
+
+    protected static String breakdownText(TaskTestSummary summary) {
+        def breakdown = breakdown(summary.failedTestCount, summary.skippedTestCount)
+
+        breakdown ? "(${breakdown.join(', ')})" : ''
+    }
+
+    protected static int width(List<TaskTestSummary> summaries,
+                               @ClosureParams(value = SimpleType, options = 'com.adarshr.gradle.testlogger.TaskTestSummary') Closure<String> column) {
+        (int) summaries.collect { column(it).length() }.max()
+    }
 
     protected String exceptionText(TestDescriptorWrapper descriptor, TestResultWrapper result, int indent) {
         def line = new StringBuilder()

@@ -1,6 +1,7 @@
 package com.adarshr.gradle.testlogger.theme
 
 import com.adarshr.gradle.testlogger.DescribableResult
+import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
 import com.adarshr.gradle.testlogger.TestResultWrapper
 import groovy.transform.CompileStatic
@@ -104,6 +105,53 @@ class MochaTheme extends AbstractTheme {
         }
 
         line << "[/]${lineSeparator()}"
+    }
+
+    @Override
+    String aggregateSummaryText(List<TaskTestSummary> summaries) {
+        def pathWidth = width(summaries) { escape(it.taskPath) }
+        def countWidth = width(summaries) { "${it.testCount} tests".toString() }
+        def breakdownWidth = width(summaries) { breakdownText(it) }
+
+        def text = new StringBuilder("  [erase-ahead,bold]Overall summary[/]${lineSeparator()}${lineSeparator()}")
+
+        summaries.each { summary ->
+            def symbol = summary.resultType == FAILURE ? "[red]${getSymbol(FAILURE)}" : "[green]${getSymbol(SUCCESS)}"
+
+            text << "    [erase-ahead]${symbol} [default]${escape(summary.taskPath).padRight(pathWidth)}  "
+            text << "[grey]${"${summary.testCount} tests".padRight(countWidth)}  "
+            text << "${breakdownText(summary).padRight(breakdownWidth)}  "
+            text << "(${summary.duration})[/]${lineSeparator()}"
+        }
+
+        def failingSummaries = summaries.findAll { it.failedTests }
+        if (failingSummaries) {
+            text << "${lineSeparator()}    [erase-ahead,default]Failing tests[/]${lineSeparator()}"
+            failingSummaries.each { summary ->
+                text << "${lineSeparator()}      [erase-ahead,bold]${escape(summary.taskPath)}[/]${lineSeparator()}"
+                summary.failedTests.each { failure ->
+                    def trail = failure.trail ? "[default]${failure.trail} " : ''
+                    text << "        [erase-ahead]${trail}[red]${getSymbol(FAILURE)} ${failure.displayName}[/]${lineSeparator()}"
+                }
+            }
+        }
+
+        def failed = totalFailed(summaries)
+        def skipped = totalSkipped(summaries)
+        def passed = totalTests(summaries) - failed - skipped
+
+        text << lineSeparator()
+        text << "  [erase-ahead,green]${passed} passing [grey](${wallDuration(summaries)}) across ${summaries.size()} test tasks"
+
+        if (skipped) {
+            text << "${lineSeparator()}  [erase-ahead,cyan]${skipped} pending"
+        }
+        if (failed) {
+            text << "${lineSeparator()}  [erase-ahead,red]${failed} failing"
+        }
+
+        text << "[/]${lineSeparator()}"
+        text.toString()
     }
 
     @Override

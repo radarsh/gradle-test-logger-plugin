@@ -1,6 +1,7 @@
 package com.adarshr.gradle.testlogger.theme
 
 import com.adarshr.gradle.testlogger.DescribableResult
+import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
 import com.adarshr.gradle.testlogger.TestResultWrapper
 
@@ -21,4 +22,6 @@ interface Theme {
     String testStandardStreamText(TestDescriptorWrapper descriptor, String lines, TestResultWrapper result)
 
     String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest)
+
+    String aggregateSummaryText(List<TaskTestSummary> summaries)
 }

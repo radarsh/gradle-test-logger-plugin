@@ -125,13 +125,17 @@ abstract class AbstractFunctionalSpec extends Specification {
         runProject(temporaryFolder.resolve(project).toFile(), args)
     }
 
-    private BuildResult runProject(File projectDir, String args) {
+    protected BuildResult rerun(String project, String args, boolean debug = true) {
+        runProject(temporaryFolder.resolve(project).toFile(), args, debug)
+    }
+
+    private BuildResult runProject(File projectDir, String args, boolean debug = true) {
         try {
             GradleRunner.create()
                 .withGradleVersion(GradleVersion.current().version)
                 .withProjectDir(projectDir)
                 .withPluginClasspath()
-                .withDebug(true)
+                .withDebug(debug)
                 .withArguments(args.split(' '))
                 .forwardOutput()
                 .build()
