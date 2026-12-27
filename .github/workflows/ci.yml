@@ -42,6 +42,13 @@ jobs:
           GRADLE_OPTS: -Xms256m -Xmx2g
         run: ./gradlew jacocoTestReport --no-daemon
 
+      - name: Upload coverage to Coveralls
+        if: matrix.os == 'ubuntu-latest'
+        uses: coverallsapp/github-action@v2
+        with:
+          file: build/reports/jacoco/test/jacocoTestReport.xml
+          format: jacoco
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4

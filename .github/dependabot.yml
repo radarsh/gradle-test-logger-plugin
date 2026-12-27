@@ -17,6 +17,3 @@ updates:
     versions:
     - 2.2.0
     - 2.3.1
-  - dependency-name: com.github.kt3k.coveralls
-    versions:
-    - 2.10.2
