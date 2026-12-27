@@ -131,6 +131,10 @@ class TestLoggerAdapter implements TestLogger {
         new TestResultWrapper(result, testLoggerSettings)
     }
 
+    protected static boolean isClassSuite(TestDescriptorWrapper suite, TestResultWrapper result) {
+        suite.className && suite.name == suite.className && result.testCount > 0
+    }
+
     protected boolean isGradleSuite(String name) {
         name.startsWith('Gradle Test Executor') ||
             name.startsWith('Gradle suite') ||

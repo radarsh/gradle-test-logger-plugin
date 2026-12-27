@@ -262,6 +262,38 @@ class MochaThemeSpec extends BaseThemeSpec {
                    |""".stripMargin().replace('\n', lineSeparator())
     }
 
+    def "statistics shows slowest classes sorted by duration"() {
+        given:
+            testLoggerSettingsMock.showStatistics >> true
+        expect:
+            theme.statistics([], [], slowestSuites) ==
+                '''|  [erase-ahead,bold]Statistics[/]
+                   |
+                   |    [erase-ahead,default]Slowest classes (top 10)[/]
+                   |
+                   |      [erase-ahead,default]com.acme.SlowSpec[red] (5s)[/]
+                   |      [erase-ahead,default]com.acme.OuterSpec Inner[yellow] (1.2s)[/]
+                   |      [erase-ahead,default]com.acme.FastSpec[grey] (300ms)[/]
+                   |'''.stripMargin().replace('\n', lineSeparator())
+    }
+
+    def "statistics shows only the 10 slowest classes"() {
+        given:
+            testLoggerSettingsMock.showStatistics >> true
+        when:
+            def actual = theme.statistics([], [], manySuites(12))
+        then:
+            actual.contains('com.acme.Spec3[')
+            !actual.contains('com.acme.Spec2[')
+    }
+
+    def "statistics is empty when showStatistics is false"() {
+        given:
+            testLoggerSettingsMock.showStatistics >> false
+        expect:
+            !theme.statistics([], [], slowestSuites)
+    }
+
     def "aggregate summary text when all tests pass"() {
         expect:
             theme.aggregateSummaryText(PASSING_SUMMARIES) ==

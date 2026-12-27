@@ -238,6 +238,16 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
         OperatingSystem.current.windows ? '√' : '✔'
     }
 
+    def "statistics shows slowest classes"() {
+        given:
+            testLoggerSettingsMock.showStatistics >> true
+        when:
+            def actual = theme.statistics([], [], slowestSuites)
+        then:
+            actual.contains('Slowest classes (top 10)')
+            actual.indexOf('com.acme.SlowSpec') < actual.indexOf('com.acme.FastSpec')
+    }
+
     private static String getFailedSymbol() {
         OperatingSystem.current.windows ? 'X' : '✘'
     }

@@ -157,8 +157,8 @@ class PlainTheme extends AbstractTheme {
     }
 
     @Override
-    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest) {
-        if (!settings.showStatistics || (!failures && !slowest)) {
+    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest, List<DescribableResult> slowestSuites) {
+        if (!settings.showStatistics || (!failures && !slowest && !slowestSuites)) {
             return ''
         }
 
@@ -178,6 +178,14 @@ class PlainTheme extends AbstractTheme {
             slowest.sort(false) { -it.result.durationMillis }.take(10).each { slow ->
                 def trail = slow.descriptor.trail ? "${slow.descriptor.trail} " : ''
                 stats << "    ${trail}${slow.descriptor.displayName} ${RESULT_TYPE_MAPPING[slow.result.resultType]} (${slow.result.duration})${lineSeparator()}"
+            }
+        }
+
+        if (slowestSuites) {
+            stats << "${lineSeparator()}  Slowest classes (top 10)${lineSeparator()}${lineSeparator()}"
+            slowestSuites.sort(false) { -it.result.durationMillis }.take(10).each { slow ->
+                def trail = slow.descriptor.trail ? "${slow.descriptor.trail} " : ''
+                stats << "    ${trail}${slow.descriptor.displayName} (${slow.result.duration})${lineSeparator()}"
             }
         }
 

@@ -14,6 +14,7 @@ class ParallelTestLogger extends TestLoggerAdapter {
     
     private final List<TestDescriptorWrapper> failures = []
     private final List<DescribableResult> slowest = []
+    private final List<DescribableResult> slowestSuites = []
 
     @Override
     void beforeSuite(TestDescriptorWrapper suite) {
@@ -26,10 +27,18 @@ class ParallelTestLogger extends TestLoggerAdapter {
     void afterSuite(TestDescriptorWrapper suite, TestResultWrapper result) {
         logger.log theme.suiteStandardStreamText(suite, outputCollector.pop(suite), result)
 
+        if (isClassSuite(suite, result) && result.tooSlow) {
+            slowestSuites.add(new DescribableResult(suite, result))
+        }
+
         if (!suite.parent) {
             logger.logNewLine()
             logger.log theme.summaryText(suite, result)
-            logger.log theme.statistics(failures, slowest)
+            logger.log theme.statistics(failures, slowest, slowestSuites)
+
+            failures.clear()
+            slowest.clear()
+            slowestSuites.clear()
         }
     }
 

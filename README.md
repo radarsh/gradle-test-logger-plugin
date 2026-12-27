@@ -201,12 +201,16 @@ testlogger {
 
 ### Show statistics
 
-Following the summary, a **Statistics** section is printed whenever there are failing tests or tests that exceed
-`slowThreshold`:
+Following the summary, a **Statistics** section is printed whenever there are failing tests, or tests or test classes
+that exceed `slowThreshold`:
 
 - **Failing tests** - lists all tests that failed during the run.
 - **Slowest tests (top 10)** - lists up to the 10 slowest tests whose duration meets or exceeds `slowThreshold`, ordered
 from slowest to fastest.
+- **Slowest classes (top 10)** - lists up to the 10 slowest test classes whose total duration meets or exceeds
+`slowThreshold`, ordered from slowest to fastest. A class's duration covers its whole execution, including class-level
+setup and teardown such as `@BeforeAll`, `@AfterAll`, `setupSpec` or Spring context startup. Nested classes are listed
+separately.
 
 ```text
   Statistics
@@ -220,10 +224,15 @@ from slowest to fastest.
       com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec ✘ log kotest tests (2m 2s)
       com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec ✔ log spek tests (34s)
       com.adarshr.gradle.testlogger.functional.ParallelExecutionSpec ✔ parallel execution support with plain-parallel theme (15.9s)
+
+    Slowest classes (top 10)
+
+      com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec (4m 12s)
+      com.adarshr.gradle.testlogger.functional.ParallelExecutionSpec (48.3s)
 ```
 
-Entries are styled to match the active theme. If all tests pass and none exceed `slowThreshold`, the statistics section
-is omitted. You can disable the statistics section completely by setting `showStatistics` to `false`.
+Entries are styled to match the active theme. If all tests pass and no test or test class exceeds `slowThreshold`, the
+statistics section is omitted. You can disable the statistics section completely by setting `showStatistics` to `false`.
 
 ```groovy
 testlogger {
