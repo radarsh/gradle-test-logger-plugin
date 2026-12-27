@@ -225,5 +225,10 @@ class AbstractThemeSpec extends BaseThemeSpec {
         String statistics(List failures, List slowest) {
             'statistics'
         }
+
+        @Override
+        String aggregateSummaryText(List summaries) {
+            'aggregateSummaryText'
+        }
     }
 }

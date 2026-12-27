@@ -195,4 +195,34 @@ class PlainThemeSpec extends BaseThemeSpec {
         expect:
             !theme.suiteStandardStreamText(testDescriptorMock, streamLines, testResultMock)
     }
+
+    def "aggregate summary text with failures and skipped tests"() {
+        expect:
+            theme.aggregateSummaryText(MIXED_SUMMARIES) ==
+                '''|Overall summary
+                   |
+                   |  :api:test   FAILURE  140 tests  (3 failed, 3 skipped)  38.9s
+                   |  :core:test  SUCCESS  250 tests  (2 skipped)            41.2s
+                   |
+                   |  Failing tests
+                   |
+                   |    :api:test
+                   |      com.acme.OrderSpec rejects empty basket FAILED
+                   |      com.acme.AuthSpec expired token FAILED
+                   |
+                   |FAILURE: Executed 390 tests in 41.2s across 2 test tasks (3 failed, 5 skipped)
+                   |'''.stripMargin().replace('\n', lineSeparator())
+    }
+
+    def "aggregate summary text when all tests pass"() {
+        expect:
+            theme.aggregateSummaryText(PASSING_SUMMARIES) ==
+                '''|Overall summary
+                   |
+                   |  :api:test   SUCCESS  10 tests    500ms
+                   |  :core:test  SUCCESS  20 tests    1.4s
+                   |
+                   |SUCCESS: Executed 30 tests in 1.5s across 2 test tasks
+                   |'''.stripMargin().replace('\n', lineSeparator())
+    }
 }

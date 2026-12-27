@@ -23,7 +23,7 @@ Scroll down for more themes and customisation options or visit the [screenshots 
 
 ```groovy
 plugins {
-    id 'com.adarshr.test-logger' version '4.0.0'
+    id 'com.adarshr.test-logger' version '5.0.0'
 }
 ```
 
@@ -37,6 +37,7 @@ Note: Java 17 is a pre-requisite
 | 2.x                 | 5.x                    |
 | 3.x                 | 6.5                    |
 | 4.x                 | 7.6                    |
+| 5.x                 | 9.x                    |
 
 ## Configuration
 
@@ -55,6 +56,7 @@ testlogger {
     slowThreshold 2000
     showSummary true
     showStatistics true
+    showAggregateSummary true
     showSimpleNames false
     showPassed true
     showSkipped true
@@ -229,6 +231,40 @@ testlogger {
 }
 ```
 
+### Show aggregate summary
+
+In a multi-project build, a combined summary of every test task is printed once at the end of the build, after all
+test tasks have finished. It is only printed when two or more test tasks ran, so single-project builds are not affected.
+
+```text
+Overall summary
+
+  :api:test   FAILURE  140 tests  (3 failed, 3 skipped)  38.9s
+  :core:test  SUCCESS  250 tests  (2 skipped)            41.2s
+
+  Failing tests
+
+    :api:test
+      com.acme.OrderSpec rejects empty basket FAILED
+      com.acme.OrderSpec applies discount FAILED
+      com.acme.AuthSpec expired token FAILED
+
+FAILURE: Executed 390 tests in 41.2s across 2 test tasks (3 failed, 5 skipped)
+```
+
+The overall duration is the wall-clock time from the start of the first test task to the end of the last one. The
+summary is also printed when a test failure stops the build, covering the test tasks that ran before the failure.
+
+The aggregate summary is styled using the theme configured in the root project. It can be disabled by setting
+`showAggregateSummary` to `false` in the root project's `testlogger` extension, or by using
+`-Dtestlogger.showAggregateSummary=false` on the command line.
+
+```groovy
+testlogger {
+    showAggregateSummary false
+}
+```
+
 ### Show simple names
 
 If you don't like seeing long, fully-qualified class names being used for displaying the test suite names, you can choose to
@@ -343,6 +379,7 @@ testlogger {
     slowThreshold = 2000
     showSummary = true
     showStatistics = true
+    showAggregateSummary = true
     showSimpleNames = false
     showPassed = true
     showSkipped = true

@@ -51,6 +51,12 @@ abstract class TestLoggerExtensionProperties {
     Boolean showStatistics
 
     /**
+     * Whether a combined summary of all test tasks is shown at the end of the build. Only printed when two or more
+     * test tasks ran. Takes effect when set on the root project or as a system property. Defaults to true.
+     */
+    Boolean showAggregateSummary
+
+    /**
      * Whether standard streams are to be shown. Defaults to false.
      */
     Boolean showStandardStreams

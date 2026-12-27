@@ -1,0 +1,25 @@
+plugins {
+    id 'com.adarshr.test-logger'
+}
+
+subprojects {
+    apply plugin: 'groovy'
+    apply plugin: 'com.adarshr.test-logger'
+
+    repositories {
+        mavenLocal()
+        mavenCentral()
+    }
+
+    dependencies {
+        testImplementation 'org.apache.groovy:groovy:4.0.26'
+        testImplementation 'org.spockframework:spock-core:2.4-M6-groovy-4.0'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        systemProperty 'fail', providers.gradleProperty('fail').getOrElse('false')
+    }
+}
+
