@@ -1,5 +1,7 @@
 package com.adarshr.gradle.testlogger.theme
 
+import com.adarshr.gradle.testlogger.DescribableResult
+import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
 import com.adarshr.gradle.testlogger.TestResultWrapper
 import groovy.transform.CompileStatic
@@ -98,6 +100,52 @@ class StandardTheme extends AbstractTheme {
     }
 
     @Override
+    String aggregateSummaryText(List<TaskTestSummary> summaries) {
+        def pathWidth = width(summaries) { escape(it.taskPath) }
+        def countWidth = width(summaries) { "${it.testCount} tests".toString() }
+        def breakdownWidth = width(summaries) { breakdownText(it) }
+
+        def text = new StringBuilder("[erase-ahead,bold]Overall summary[/]${lineSeparator()}${lineSeparator()}")
+
+        summaries.each { summary ->
+            def colour = summary.resultType == FAILURE ? 'red' : 'green'
+
+            text << "  [erase-ahead,bold]${escape(summary.taskPath).padRight(pathWidth)}[bold-off]  "
+            text << "[${colour}]${summary.resultType.toString().padRight(7)}[default]  "
+            text << "${"${summary.testCount} tests".padRight(countWidth)}  "
+            text << "${breakdownText(summary).padRight(breakdownWidth)}  "
+            text << "${summary.duration}[/]${lineSeparator()}"
+        }
+
+        def failingSummaries = summaries.findAll { it.failedTests }
+        if (failingSummaries) {
+            text << "${lineSeparator()}  [erase-ahead,default]Failing tests[/]${lineSeparator()}"
+            failingSummaries.each { summary ->
+                text << "${lineSeparator()}    [erase-ahead,bold]${escape(summary.taskPath)}[/]${lineSeparator()}"
+                summary.failedTests.each { failure ->
+                    def trail = failure.trail ? "${failure.trail}[bold-off] " : '[bold-off]'
+                    text << "      [erase-ahead,bold]${trail}${failure.displayName}[red] FAILED[/]${lineSeparator()}"
+                }
+            }
+        }
+
+        def resultType = overallResultType(summaries)
+        def colour = resultType == FAILURE ? 'red' : 'green'
+        def breakdown = breakdown(totalFailed(summaries), totalSkipped(summaries))
+
+        text << lineSeparator()
+        text << "[erase-ahead,bold,${colour}]${resultType}: "
+        text << "[default]Executed ${totalTests(summaries)} tests in ${wallDuration(summaries)} across ${summaries.size()} test tasks"
+
+        if (breakdown) {
+            text << ' (' << breakdown.join(', ') << ')'
+        }
+
+        text << "[/]${lineSeparator()}"
+        text.toString()
+    }
+
+    @Override
     protected String suiteStandardStreamTextInternal(TestDescriptorWrapper descriptor, String lines) {
         standardStreamTextInternal(lines, descriptor.depth * 2 + 2)
     }
@@ -122,5 +170,49 @@ class StandardTheme extends AbstractTheme {
         }.join(lineSeparator())
 
         line << "[/]${lineSeparator()}"
+    }
+
+    @Override
+    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest) {
+        if (!extension.showStatistics || (!failures && !slowest)) {
+            return ''
+        }
+
+        def stats = new StringBuilder()
+        stats << "[erase-ahead,bold]Statistics[/]${lineSeparator()}"
+
+        if (failures) {
+            stats << "${lineSeparator()}  [erase-ahead,default]Failing tests[/]${lineSeparator()}${lineSeparator()}"
+            failures.each { failure ->
+                def trail = failure.trail ? "${failure.trail}[bold-off] " : '[bold-off]'
+                stats << "    [erase-ahead,bold]${trail}${failure.displayName}[red] FAILED[/]${lineSeparator()}"
+            }
+        }
+
+        if (slowest) {
+            stats << "${lineSeparator()}  [erase-ahead,default]Slowest tests (top 10)[/]${lineSeparator()}${lineSeparator()}"
+
+            slowest.sort(false) { -it.result.durationMillis }.take(10).each { slow ->
+                def trail = slow.descriptor.trail ? "${slow.descriptor.trail}[bold-off] " : '[bold-off]'
+                stats << "    [erase-ahead,bold]${trail}${slow.descriptor.displayName}"
+
+                switch (slow.result.resultType) {
+                    case SUCCESS:
+                        stats << '[green] PASSED'
+                        break
+                    case FAILURE:
+                        stats << '[red] FAILED'
+                        break
+                    case SKIPPED:
+                        stats << '[yellow] SKIPPED'
+                        break
+                }
+
+                showDurationIfSlow(slow.result, stats)
+                stats << "[/]${lineSeparator()}"
+            }
+        }
+
+        stats.toString()
     }
 }

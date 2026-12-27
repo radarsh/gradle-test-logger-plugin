@@ -242,6 +242,38 @@ class MochaThemeSpec extends BaseThemeSpec {
             !theme.suiteStandardStreamText(testDescriptorMock, streamLines, testResultMock)
     }
 
+    def "aggregate summary text with failures and skipped tests"() {
+        expect:
+            theme.aggregateSummaryText(MIXED_SUMMARIES) ==
+                """|  [erase-ahead,bold]Overall summary[/]
+                   |
+                   |    [erase-ahead][red]${failedSymbol} [default]:api:test   [grey]140 tests  (3 failed, 3 skipped)  (38.9s)[/]
+                   |    [erase-ahead][green]${passedSymbol} [default]:core:test  [grey]250 tests  (2 skipped)            (41.2s)[/]
+                   |
+                   |    [erase-ahead,default]Failing tests[/]
+                   |
+                   |      [erase-ahead,bold]:api:test[/]
+                   |        [erase-ahead][default]com.acme.OrderSpec [red]${failedSymbol} rejects empty basket[/]
+                   |        [erase-ahead][default]com.acme.AuthSpec [red]${failedSymbol} expired token[/]
+                   |
+                   |  [erase-ahead,green]382 passing [grey](41.2s) across 2 test tasks
+                   |  [erase-ahead,cyan]5 pending
+                   |  [erase-ahead,red]3 failing[/]
+                   |""".stripMargin().replace('\n', lineSeparator())
+    }
+
+    def "aggregate summary text when all tests pass"() {
+        expect:
+            theme.aggregateSummaryText(PASSING_SUMMARIES) ==
+                """|  [erase-ahead,bold]Overall summary[/]
+                   |
+                   |    [erase-ahead][green]${passedSymbol} [default]:api:test   [grey]10 tests    (500ms)[/]
+                   |    [erase-ahead][green]${passedSymbol} [default]:core:test  [grey]20 tests    (1.4s)[/]
+                   |
+                   |  [erase-ahead,green]30 passing [grey](1.5s) across 2 test tasks[/]
+                   |""".stripMargin().replace('\n', lineSeparator())
+    }
+
     private static String getPassedSymbol() {
         OperatingSystem.current.windows ? '√' : '✔'
     }

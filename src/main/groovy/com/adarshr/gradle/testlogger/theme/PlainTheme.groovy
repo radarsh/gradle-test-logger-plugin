@@ -1,5 +1,7 @@
 package com.adarshr.gradle.testlogger.theme
 
+import com.adarshr.gradle.testlogger.DescribableResult
+import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
 import com.adarshr.gradle.testlogger.TestResultWrapper
 import groovy.transform.CompileStatic
@@ -86,6 +88,48 @@ class PlainTheme extends AbstractTheme {
     }
 
     @Override
+    String aggregateSummaryText(List<TaskTestSummary> summaries) {
+        def pathWidth = width(summaries) { escape(it.taskPath) }
+        def countWidth = width(summaries) { "${it.testCount} tests".toString() }
+        def breakdownWidth = width(summaries) { breakdownText(it) }
+
+        def text = new StringBuilder("Overall summary${lineSeparator()}${lineSeparator()}")
+
+        summaries.each { summary ->
+            text << "  ${escape(summary.taskPath).padRight(pathWidth)}  "
+            text << "${summary.resultType.toString().padRight(7)}  "
+            text << "${"${summary.testCount} tests".padRight(countWidth)}  "
+            text << "${breakdownText(summary).padRight(breakdownWidth)}  "
+            text << "${summary.duration}${lineSeparator()}"
+        }
+
+        def failingSummaries = summaries.findAll { it.failedTests }
+        if (failingSummaries) {
+            text << "${lineSeparator()}  Failing tests${lineSeparator()}"
+            failingSummaries.each { summary ->
+                text << "${lineSeparator()}    ${escape(summary.taskPath)}${lineSeparator()}"
+                summary.failedTests.each { failure ->
+                    def trail = failure.trail ? "${failure.trail} " : ''
+                    text << "      ${trail}${failure.displayName} ${RESULT_TYPE_MAPPING[FAILURE]}${lineSeparator()}"
+                }
+            }
+        }
+
+        def breakdown = breakdown(totalFailed(summaries), totalSkipped(summaries))
+
+        text << lineSeparator()
+        text << "${overallResultType(summaries)}: "
+        text << "Executed ${totalTests(summaries)} tests in ${wallDuration(summaries)} across ${summaries.size()} test tasks"
+
+        if (breakdown) {
+            text << ' (' << breakdown.join(', ') << ')'
+        }
+
+        text << lineSeparator()
+        text.toString()
+    }
+
+    @Override
     protected String suiteStandardStreamTextInternal(TestDescriptorWrapper descriptor, String lines) {
         standardStreamTextInternal(lines, descriptor.depth * 2 + 2)
     }
@@ -110,5 +154,33 @@ class PlainTheme extends AbstractTheme {
         }.join(lineSeparator())
 
         line << lineSeparator()
+    }
+
+    @Override
+    String statistics(List<TestDescriptorWrapper> failures, List<DescribableResult> slowest) {
+        if (!extension.showStatistics || (!failures && !slowest)) {
+            return ''
+        }
+
+        def stats = new StringBuilder()
+        stats << "Statistics${lineSeparator()}"
+
+        if (failures) {
+            stats << "${lineSeparator()}  Failing tests${lineSeparator()}${lineSeparator()}"
+            failures.each { failure ->
+                def trail = failure.trail ? "${failure.trail} " : ''
+                stats << "    ${trail}${failure.displayName} ${RESULT_TYPE_MAPPING[FAILURE]}${lineSeparator()}"
+            }
+        }
+
+        if (slowest) {
+            stats << "${lineSeparator()}  Slowest tests (top 10)${lineSeparator()}${lineSeparator()}"
+            slowest.sort(false) { -it.result.durationMillis }.take(10).each { slow ->
+                def trail = slow.descriptor.trail ? "${slow.descriptor.trail} " : ''
+                stats << "    ${trail}${slow.descriptor.displayName} ${RESULT_TYPE_MAPPING[slow.result.resultType]} (${slow.result.duration})${lineSeparator()}"
+            }
+        }
+
+        stats.toString()
     }
 }

@@ -220,5 +220,15 @@ class AbstractThemeSpec extends BaseThemeSpec {
         String summaryText(TestDescriptorWrapper descriptor, TestResultWrapper result) {
             'summaryText'
         }
+
+        @Override
+        String statistics(List failures, List slowest) {
+            'statistics'
+        }
+
+        @Override
+        String aggregateSummaryText(List summaries) {
+            'aggregateSummaryText'
+        }
     }
 }

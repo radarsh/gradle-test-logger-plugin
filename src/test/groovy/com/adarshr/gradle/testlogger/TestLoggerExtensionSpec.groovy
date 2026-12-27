@@ -196,6 +196,64 @@ class TestLoggerExtensionSpec extends Specification {
     }
 
     @Unroll
+    def "test logger showStatistics property value is #expected when #scenario"() {
+        given:
+            def property = 'showStatistics'
+            setupExtensions(property, systemProperty, projectExtensionValue, testExtensionValue)
+        expect:
+            testExtension."${property}" == expected
+        cleanup:
+            cleanupExtensions(property, systemProperty)
+        where:
+            systemProperty | testExtensionValue | projectExtensionValue | expected | scenario
+            null           | null               | null                  | true     | 'default settings used'
+            null           | false              | null                  | false    | 'test extension configured'
+            null           | null               | false                 | false    | 'project extension configured'
+            null           | false              | true                  | false    | 'both extensions configured'
+            'false'        | true               | true                  | false    | 'system property provided'
+    }
+
+    @Unroll
+    def "test logger showAggregateSummary property value is #expected when #scenario"() {
+        given:
+            def property = 'showAggregateSummary'
+            setupExtensions(property, systemProperty, projectExtensionValue, testExtensionValue)
+        expect:
+            testExtension."${property}" == expected
+        cleanup:
+            cleanupExtensions(property, systemProperty)
+        where:
+            systemProperty | testExtensionValue | projectExtensionValue | expected | scenario
+            null           | null               | null                  | true     | 'default settings used'
+            null           | false              | null                  | false    | 'test extension configured'
+            null           | null               | false                 | false    | 'project extension configured'
+            null           | false              | true                  | false    | 'both extensions configured'
+            'false'        | true               | true                  | false    | 'system property provided'
+    }
+
+    @Unroll
+    def "project level aggregate summary settings are #expected when #scenario"() {
+        given:
+            if (systemProperty) {
+                System.setProperty('testlogger.showAggregateSummary', systemProperty)
+            }
+            if (projectExtensionValue != null) {
+                projectExtension.showAggregateSummary = projectExtensionValue
+            }
+        expect:
+            projectExtension.projectShowAggregateSummaryProvider().get() == expected
+            projectExtension.projectThemeProvider().get() == STANDARD
+            projectExtension.projectLogLevelProvider().get() == LIFECYCLE
+        cleanup:
+            System.clearProperty('testlogger.showAggregateSummary')
+        where:
+            systemProperty | projectExtensionValue | expected | scenario
+            null           | null                  | true     | 'default settings used'
+            null           | false                 | false    | 'project extension configured'
+            'true'         | false                 | true     | 'system property provided'
+    }
+
+    @Unroll
     def "test logger showStandardStreams property value is #expected when #scenario"() {
         given:
             def property = 'showStandardStreams'

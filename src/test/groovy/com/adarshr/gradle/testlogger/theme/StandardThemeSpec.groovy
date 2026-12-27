@@ -217,4 +217,34 @@ class StandardThemeSpec extends BaseThemeSpec {
         expect:
             !theme.suiteStandardStreamText(testDescriptorMock, streamLines, testResultMock)
     }
+
+    def "aggregate summary text with failures and skipped tests"() {
+        expect:
+            theme.aggregateSummaryText(MIXED_SUMMARIES) ==
+                '''|[erase-ahead,bold]Overall summary[/]
+                   |
+                   |  [erase-ahead,bold]:api:test [bold-off]  [red]FAILURE[default]  140 tests  (3 failed, 3 skipped)  38.9s[/]
+                   |  [erase-ahead,bold]:core:test[bold-off]  [green]SUCCESS[default]  250 tests  (2 skipped)            41.2s[/]
+                   |
+                   |  [erase-ahead,default]Failing tests[/]
+                   |
+                   |    [erase-ahead,bold]:api:test[/]
+                   |      [erase-ahead,bold]com.acme.OrderSpec[bold-off] rejects empty basket[red] FAILED[/]
+                   |      [erase-ahead,bold]com.acme.AuthSpec[bold-off] expired token[red] FAILED[/]
+                   |
+                   |[erase-ahead,bold,red]FAILURE: [default]Executed 390 tests in 41.2s across 2 test tasks (3 failed, 5 skipped)[/]
+                   |'''.stripMargin().replace('\n', lineSeparator())
+    }
+
+    def "aggregate summary text when all tests pass"() {
+        expect:
+            theme.aggregateSummaryText(PASSING_SUMMARIES) ==
+                '''|[erase-ahead,bold]Overall summary[/]
+                   |
+                   |  [erase-ahead,bold]:api:test [bold-off]  [green]SUCCESS[default]  10 tests    500ms[/]
+                   |  [erase-ahead,bold]:core:test[bold-off]  [green]SUCCESS[default]  20 tests    1.4s[/]
+                   |
+                   |[erase-ahead,bold,green]SUCCESS: [default]Executed 30 tests in 1.5s across 2 test tasks[/]
+                   |'''.stripMargin().replace('\n', lineSeparator())
+    }
 }

@@ -1,0 +1,3 @@
+rootProject.name = 'multi-project-spock-tests'
+
+include 'core', 'service'

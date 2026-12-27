@@ -1,8 +1,7 @@
 # Gradle Test Logger Plugin
 
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/com.adarshr.test-logger?label=version&style=flat-square&logo=gradle)](https://plugins.gradle.org/plugin/com.adarshr.test-logger)
-[![CircleCI branch](https://img.shields.io/circleci/build/github/radarsh/gradle-test-logger-plugin/develop?label=circleci&style=flat-square&logo=circleci)](https://circleci.com/gh/radarsh/gradle-test-logger-plugin/tree/develop)
-[![AppVeyor branch](https://img.shields.io/appveyor/build/radarsh/gradle-test-logger-plugin/develop?label=appveyor&style=flat-square&logo=appveyor)](https://ci.appveyor.com/project/radarsh/gradle-test-logger-plugin/branch/develop)
+[![CI](https://img.shields.io/github/actions/workflow/status/radarsh/gradle-test-logger-plugin/ci.yml?branch=develop&label=build&style=flat-square&logo=github)](https://github.com/radarsh/gradle-test-logger-plugin/actions/workflows/ci.yml)
 [![Coveralls branch](https://img.shields.io/coveralls/github/radarsh/gradle-test-logger-plugin/develop?&style=flat-square&logo=coveralls)](https://coveralls.io/github/radarsh/gradle-test-logger-plugin?branch=develop)
 [![License](https://img.shields.io/github/license/radarsh/gradle-test-logger-plugin?style=flat-square&logo=apache)](https://github.com/radarsh/gradle-test-logger-plugin/blob/develop/LICENSE)
 
@@ -24,7 +23,7 @@ Scroll down for more themes and customisation options or visit the [screenshots 
 
 ```groovy
 plugins {
-    id 'com.adarshr.test-logger' version '4.0.0'
+    id 'com.adarshr.test-logger' version '5.0.0'
 }
 ```
 
@@ -38,6 +37,7 @@ Note: Java 17 is a pre-requisite
 | 2.x                 | 5.x                    |
 | 3.x                 | 6.5                    |
 | 4.x                 | 7.6                    |
+| 5.x                 | 9.x                    |
 
 ## Configuration
 
@@ -55,6 +55,8 @@ testlogger {
     showCauses true
     slowThreshold 2000
     showSummary true
+    showStatistics true
+    showAggregateSummary true
     showSimpleNames false
     showPassed true
     showSkipped true
@@ -197,6 +199,72 @@ testlogger {
 }
 ```
 
+### Show statistics
+
+Following the summary, a **Statistics** section is printed whenever there are failing tests or tests that exceed
+`slowThreshold`:
+
+- **Failing tests** - lists all tests that failed during the run.
+- **Slowest tests (top 10)** - lists up to the 10 slowest tests whose duration meets or exceeds `slowThreshold`, ordered
+from slowest to fastest.
+
+```text
+  Statistics
+
+    Failing tests
+
+      com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec ✘ log kotest tests
+
+    Slowest tests (top 10)
+
+      com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec ✘ log kotest tests (2m 2s)
+      com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec ✔ log spek tests (34s)
+      com.adarshr.gradle.testlogger.functional.ParallelExecutionSpec ✔ parallel execution support with plain-parallel theme (15.9s)
+```
+
+Entries are styled to match the active theme. If all tests pass and none exceed `slowThreshold`, the statistics section
+is omitted. You can disable the statistics section completely by setting `showStatistics` to `false`.
+
+```groovy
+testlogger {
+    showStatistics false
+}
+```
+
+### Show aggregate summary
+
+In a multi-project build, a combined summary of every test task is printed once at the end of the build, after all
+test tasks have finished. It is only printed when two or more test tasks ran, so single-project builds are not affected.
+
+```text
+Overall summary
+
+  :api:test   FAILURE  140 tests  (3 failed, 3 skipped)  38.9s
+  :core:test  SUCCESS  250 tests  (2 skipped)            41.2s
+
+  Failing tests
+
+    :api:test
+      com.acme.OrderSpec rejects empty basket FAILED
+      com.acme.OrderSpec applies discount FAILED
+      com.acme.AuthSpec expired token FAILED
+
+FAILURE: Executed 390 tests in 41.2s across 2 test tasks (3 failed, 5 skipped)
+```
+
+The overall duration is the wall-clock time from the start of the first test task to the end of the last one. The
+summary is also printed when a test failure stops the build, covering the test tasks that ran before the failure.
+
+The aggregate summary is styled using the theme configured in the root project. It can be disabled by setting
+`showAggregateSummary` to `false` in the root project's `testlogger` extension, or by using
+`-Dtestlogger.showAggregateSummary=false` on the command line.
+
+```groovy
+testlogger {
+    showAggregateSummary false
+}
+```
+
 ### Show simple names
 
 If you don't like seeing long, fully-qualified class names being used for displaying the test suite names, you can choose to
@@ -310,6 +378,8 @@ testlogger {
     showCauses = true
     slowThreshold = 2000
     showSummary = true
+    showStatistics = true
+    showAggregateSummary = true
     showSimpleNames = false
     showPassed = true
     showSkipped = true
