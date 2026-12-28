@@ -17,28 +17,27 @@ import org.gradle.api.provider.Provider
 @CompileStatic
 class TestLoggerWrapper implements TestLogger {
 
-    private final Provider<ResolvedTestLoggerSettings> settings
+    private final Provider<ResolvedTestLoggerSettings> settingsProvider
     private final Provider<TestLoggerSummaryService> summaryService
 
     private transient TestLogger testLoggerDelegate
 
-    TestLoggerWrapper(Provider<ResolvedTestLoggerSettings> settings,
-                      Provider<TestLoggerSummaryService> summaryService = null) {
-        this.settings = settings
+    TestLoggerWrapper(Provider<ResolvedTestLoggerSettings> settingsProvider, Provider<TestLoggerSummaryService> summaryService = null) {
+        this.settingsProvider = settingsProvider
         this.summaryService = summaryService
     }
 
     @Delegate
     TestLogger getTestLoggerDelegate() {
         if (testLoggerDelegate == null) {
-            ResolvedTestLoggerSettings resolved = settings.get()
+            ResolvedTestLoggerSettings settings = settingsProvider.get()
             Logger logger = Logging.getLogger(TestLoggerWrapper)
-            Theme theme = ThemeFactory.getTheme(resolved)
+            Theme theme = ThemeFactory.getTheme(settings)
 
             if (theme.type.parallel) {
-                testLoggerDelegate = new ParallelTestLogger(logger, resolved, theme, resolved.taskPath, summaryService)
+                testLoggerDelegate = new ParallelTestLogger(logger, settings, theme, summaryService)
             } else {
-                testLoggerDelegate = new SequentialTestLogger(logger, resolved, theme, resolved.taskPath, summaryService)
+                testLoggerDelegate = new SequentialTestLogger(logger, settings, theme, summaryService)
             }
         }
 

@@ -1,6 +1,7 @@
 package com.adarshr.gradle.testlogger.logger
 
 import com.adarshr.gradle.testlogger.TaskTestSummary
+import com.adarshr.gradle.testlogger.renderer.AnsiTextRenderer
 import com.adarshr.gradle.testlogger.theme.ThemeFactory
 import com.adarshr.gradle.testlogger.theme.ThemeType
 import groovy.transform.CompileStatic
@@ -22,6 +23,7 @@ abstract class TestLoggerSummaryService implements BuildService<Params> {
 
     private final Queue<TaskTestSummary> results = new ConcurrentLinkedQueue<>()
     private final AtomicBoolean printed = new AtomicBoolean()
+    private final AtomicBoolean intellijTestConsole = new AtomicBoolean()
 
     interface Params extends BuildServiceParameters {
         Property<ThemeType> getTheme()
@@ -34,7 +36,19 @@ abstract class TestLoggerSummaryService implements BuildService<Params> {
     }
 
     void record(TaskTestSummary summary) {
+        record(summary, false)
+    }
+
+    /**
+     * @param intellijTestConsole whether the task that produced the summary writes to IntelliJ's test console, in
+     * which case the aggregate summary has to use it too (see {@link com.adarshr.gradle.testlogger.util.IntelliJTestConsole})
+     */
+    void record(TaskTestSummary summary, boolean intellijTestConsole) {
         results.add(summary)
+
+        if (intellijTestConsole) {
+            this.intellijTestConsole.set(true)
+        }
     }
 
     List<TaskTestSummary> getResults() {
@@ -49,7 +63,7 @@ abstract class TestLoggerSummaryService implements BuildService<Params> {
         def text = summaryText()
 
         if (text) {
-            def logger = new ConsoleLogger(Logging.getLogger(TestLoggerSummaryService), parameters.logLevel.get())
+            def logger = new ConsoleLogger(Logging.getLogger(TestLoggerSummaryService), parameters.logLevel.get(), new AnsiTextRenderer(), intellijTestConsole.get())
             logger.logNewLine()
             logger.log text
         }

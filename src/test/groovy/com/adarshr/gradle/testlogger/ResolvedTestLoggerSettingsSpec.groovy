@@ -49,5 +49,13 @@ class ResolvedTestLoggerSettingsSpec extends Specification {
             settings.showFailed
             settings.showSimpleNames
             settings.showOnlySlow
+            !settings.intellijTestConsole
+    }
+
+    def "records whether output goes to IntelliJ's test console"() {
+        when:
+            def settings = ResolvedTestLoggerSettings.from(testLoggerSettingsMock, ThemeType.MOCHA, ':test', true)
+        then:
+            settings.intellijTestConsole
     }
 }

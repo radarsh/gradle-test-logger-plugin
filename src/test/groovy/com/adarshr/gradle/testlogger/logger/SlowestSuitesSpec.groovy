@@ -32,7 +32,7 @@ class SlowestSuitesSpec extends Specification {
     def paramContainer = new FakeDescriptor(id: 'param', name: 'test(int)', displayName: 'test(int)', className: 'com.acme.SlowSpec', composite: true, parent: slowClass)
 
     @Unroll
-    def "#loggerType.simpleName collects only real test classes exceeding slowThreshold"() {
+    def "#loggerType.simpleName collects only real test suites exceeding slowThreshold"() {
         given:
             List<String> classNames = null
             List<Long> durations = null

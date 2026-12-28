@@ -1,9 +1,11 @@
 package com.adarshr.gradle.testlogger.logger
 
+import com.adarshr.gradle.testlogger.ResolvedTestLoggerSettings
 import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestDescriptorWrapper
 import com.adarshr.gradle.testlogger.TestLoggerSettings
 import com.adarshr.gradle.testlogger.TestResultWrapper
+import com.adarshr.gradle.testlogger.renderer.AnsiTextRenderer
 import com.adarshr.gradle.testlogger.theme.Theme
 import groovy.transform.CompileDynamic
 import groovy.transform.CompileStatic
@@ -28,19 +30,26 @@ class TestLoggerAdapter implements TestLogger {
     private final Queue<TaskTestSummary.FailedTest> failedTests = new ConcurrentLinkedQueue<>()
     private final String taskPath
     private final Provider<TestLoggerSummaryService> summaryService
+    private final boolean intellijTestConsole
 
     TestLoggerAdapter(Logger logger, TestLoggerSettings testLoggerSettings, Theme theme) {
-        this(logger, testLoggerSettings, theme, null, null)
+        this(logger, testLoggerSettings, theme, null, null, false)
     }
 
-    TestLoggerAdapter(Logger logger, TestLoggerSettings testLoggerSettings, Theme theme, String taskPath,
+    TestLoggerAdapter(Logger logger, ResolvedTestLoggerSettings settings, Theme theme,
                       Provider<TestLoggerSummaryService> summaryService) {
-        this.logger = new ConsoleLogger(logger, testLoggerSettings.logLevel)
+        this(logger, settings, theme, settings.taskPath, summaryService, settings.intellijTestConsole as boolean)
+    }
+
+    private TestLoggerAdapter(Logger logger, TestLoggerSettings testLoggerSettings, Theme theme, String taskPath,
+                              Provider<TestLoggerSummaryService> summaryService, boolean intellijTestConsole) {
+        this.logger = new ConsoleLogger(logger, testLoggerSettings.logLevel, new AnsiTextRenderer(), intellijTestConsole)
         this.testLoggerSettings = testLoggerSettings
         this.theme = theme
         this.outputCollector = new OutputCollector()
         this.taskPath = taskPath
         this.summaryService = summaryService
+        this.intellijTestConsole = intellijTestConsole
         ancestors = new ArrayDeque<>()
     }
 
@@ -71,7 +80,7 @@ class TestLoggerAdapter implements TestLogger {
         }
         if (!descriptor.parent) {
             ancestors.clear()
-            summaryService?.get()?.record(TaskTestSummary.of(taskPath, result, failedTests.toList()))
+            summaryService?.get()?.record(TaskTestSummary.of(taskPath, result, failedTests.toList()), intellijTestConsole)
             failedTests.clear()
         }
 

@@ -223,7 +223,7 @@ class MochaTheme extends AbstractTheme {
         }
 
         if (slowestSuites) {
-            stats << "${lineSeparator()}    [erase-ahead,default]Slowest classes (top 10)[/]${lineSeparator()}${lineSeparator()}"
+            stats << "${lineSeparator()}    [erase-ahead,default]Slowest suites (top 10)[/]${lineSeparator()}${lineSeparator()}"
 
             slowestSuites.sort(false) { -it.result.durationMillis }.take(10).each { slow ->
                 def trail = slow.descriptor.trail ? "${slow.descriptor.trail} " : ''

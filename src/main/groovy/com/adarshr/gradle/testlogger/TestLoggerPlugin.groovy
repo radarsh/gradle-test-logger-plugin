@@ -4,6 +4,7 @@ import com.adarshr.gradle.testlogger.logger.AggregateSummaryFlowAction
 import com.adarshr.gradle.testlogger.logger.TestLoggerSummaryService
 import com.adarshr.gradle.testlogger.logger.TestLoggerWrapper
 import com.adarshr.gradle.testlogger.theme.ThemeFactory
+import com.adarshr.gradle.testlogger.util.IntelliJTestConsole
 import groovy.transform.CompileStatic
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
@@ -51,7 +52,8 @@ abstract class TestLoggerPlugin implements Plugin<Project> {
             def taskPath = test.path
             Provider<ResolvedTestLoggerSettings> settings = project.providers.provider {
                 def theme = ThemeFactory.resolveThemeType(consoleOutput, test, testExtension)
-                ResolvedTestLoggerSettings.from(testExtension, theme, taskPath)
+                def intellijTestConsole = IntelliJTestConsole.isActive(project, test, testExtension.supportIntelliJConsole)
+                ResolvedTestLoggerSettings.from(testExtension, theme, taskPath, intellijTestConsole)
             }
 
             def testLogger = new TestLoggerWrapper(settings, summaryService)
