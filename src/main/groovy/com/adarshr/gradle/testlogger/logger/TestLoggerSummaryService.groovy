@@ -33,6 +33,8 @@ abstract class TestLoggerSummaryService implements BuildService<Params> {
         Property<Boolean> getEnabled()
 
         Property<Boolean> getPlainConsole()
+
+        Property<Boolean> getUnicodeSymbols()
     }
 
     void record(TaskTestSummary summary) {
@@ -76,6 +78,7 @@ abstract class TestLoggerSummaryService implements BuildService<Params> {
             return ''
         }
 
-        ThemeFactory.getTheme(parameters.theme.get(), parameters.plainConsole.get()).aggregateSummaryText(summaries)
+        ThemeFactory.getTheme(parameters.theme.get(), parameters.plainConsole.get(), parameters.unicodeSymbols.get())
+            .aggregateSummaryText(summaries)
     }
 }

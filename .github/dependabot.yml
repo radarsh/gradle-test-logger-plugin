@@ -7,13 +7,3 @@ updates:
   open-pull-requests-limit: 10
   assignees:
   - radarsh
-  ignore:
-  - dependency-name: net.bytebuddy:byte-buddy
-    versions:
-    - 1.10.19
-    - 1.10.20
-    - 1.10.21
-  - dependency-name: org.fusesource.jansi:jansi
-    versions:
-    - 2.2.0
-    - 2.3.1

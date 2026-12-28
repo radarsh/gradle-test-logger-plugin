@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -32,6 +32,7 @@ jobs:
         shell: bash
         env:
           GRADLE_OPTS: -Xms256m -Xmx4g
+          JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8
           TERM: dumb
         run: ./gradlew build --no-daemon
 
@@ -69,7 +70,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17

@@ -1,5 +1,6 @@
 package com.adarshr.gradle.testlogger.theme
 
+import com.adarshr.gradle.testlogger.ResolvedTestLoggerSettings
 import com.adarshr.gradle.testlogger.TestLoggerSettings
 import groovy.transform.CompileStatic
 import org.gradle.api.logging.configuration.ConsoleOutput
@@ -21,10 +22,10 @@ class ThemeFactory {
         settings.theme.themeClass.newInstance(settings)
     }
 
-    static Theme getTheme(ThemeType themeType, boolean plainConsole) {
+    static Theme getTheme(ThemeType themeType, boolean plainConsole, boolean unicodeSymbols = true) {
         ThemeType resolved = plainConsole ? PLAIN : themeType
 
-        resolved.themeClass.getDeclaredConstructor(TestLoggerSettings).newInstance([null] as Object[])
+        getTheme(new ResolvedTestLoggerSettings(theme: resolved, unicodeSymbols: unicodeSymbols))
     }
 
     /**

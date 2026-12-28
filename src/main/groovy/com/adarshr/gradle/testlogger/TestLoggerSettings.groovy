@@ -46,4 +46,10 @@ interface TestLoggerSettings {
     Boolean getShowSimpleNames()
 
     Boolean getShowOnlySlow()
+
+    /**
+     * Whether the {@code mocha} themes print Unicode symbols such as {@code ✔} and {@code ✘}, as opposed to the
+     * {@code √} and {@code X} fallbacks.
+     */
+    Boolean getUnicodeSymbols()
 }

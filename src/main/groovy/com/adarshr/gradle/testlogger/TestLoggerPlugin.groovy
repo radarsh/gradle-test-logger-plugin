@@ -5,6 +5,7 @@ import com.adarshr.gradle.testlogger.logger.TestLoggerSummaryService
 import com.adarshr.gradle.testlogger.logger.TestLoggerWrapper
 import com.adarshr.gradle.testlogger.theme.ThemeFactory
 import com.adarshr.gradle.testlogger.util.IntelliJTestConsole
+import com.adarshr.gradle.testlogger.util.UnicodeSymbols
 import groovy.transform.CompileStatic
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
@@ -73,6 +74,9 @@ abstract class TestLoggerPlugin implements Plugin<Project> {
             spec.parameters.logLevel.set(settings.projectLogLevelProvider())
             spec.parameters.enabled.set(settings.projectShowAggregateSummaryProvider())
             spec.parameters.plainConsole.set(plainConsole)
+            spec.parameters.unicodeSymbols.set(project.providers.provider {
+                UnicodeSymbols.isSupported(project.providers)
+            })
         }
 
         flowScope.always(AggregateSummaryFlowAction) { FlowActionSpec<AggregateSummaryFlowAction.Params> spec ->
