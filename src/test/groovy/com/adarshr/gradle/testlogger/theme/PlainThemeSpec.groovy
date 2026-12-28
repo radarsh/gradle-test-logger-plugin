@@ -214,14 +214,14 @@ class PlainThemeSpec extends BaseThemeSpec {
                    |'''.stripMargin().replace('\n', lineSeparator())
     }
 
-    def "statistics shows slowest classes sorted by duration"() {
+    def "statistics shows slowest suites sorted by duration"() {
         given:
             testLoggerSettingsMock.showStatistics >> true
         expect:
             theme.statistics([], [], slowestSuites) ==
                 '''|Statistics
                    |
-                   |  Slowest classes (top 10)
+                   |  Slowest suites (top 10)
                    |
                    |    com.acme.SlowSpec (5s)
                    |    com.acme.OuterSpec Inner (1.2s)
@@ -229,7 +229,7 @@ class PlainThemeSpec extends BaseThemeSpec {
                    |'''.stripMargin().replace('\n', lineSeparator())
     }
 
-    def "statistics shows only the 10 slowest classes"() {
+    def "statistics shows only the 10 slowest suites"() {
         given:
             testLoggerSettingsMock.showStatistics >> true
         when:

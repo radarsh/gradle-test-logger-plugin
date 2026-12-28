@@ -232,6 +232,24 @@ class TestLoggerExtensionSpec extends Specification {
     }
 
     @Unroll
+    def "test logger supportIntelliJConsole property value is #expected when #scenario"() {
+        given:
+            def property = 'supportIntelliJConsole'
+            setupExtensions(property, systemProperty, projectExtensionValue, testExtensionValue)
+        expect:
+            testExtension."${property}" == expected
+        cleanup:
+            cleanupExtensions(property, systemProperty)
+        where:
+            systemProperty | testExtensionValue | projectExtensionValue | expected | scenario
+            null           | null               | null                  | true     | 'default settings used'
+            null           | false              | null                  | false    | 'test extension configured'
+            null           | null               | false                 | false    | 'project extension configured'
+            null           | false              | true                  | false    | 'both extensions configured'
+            'false'        | true               | true                  | false    | 'system property provided'
+    }
+
+    @Unroll
     def "project level aggregate summary settings are #expected when #scenario"() {
         given:
             if (systemProperty) {

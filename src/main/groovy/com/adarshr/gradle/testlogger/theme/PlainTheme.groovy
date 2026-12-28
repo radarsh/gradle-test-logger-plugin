@@ -182,7 +182,7 @@ class PlainTheme extends AbstractTheme {
         }
 
         if (slowestSuites) {
-            stats << "${lineSeparator()}  Slowest classes (top 10)${lineSeparator()}${lineSeparator()}"
+            stats << "${lineSeparator()}  Slowest suites (top 10)${lineSeparator()}${lineSeparator()}"
             slowestSuites.sort(false) { -it.result.durationMillis }.take(10).each { slow ->
                 def trail = slow.descriptor.trail ? "${slow.descriptor.trail} " : ''
                 stats << "    ${trail}${slow.descriptor.displayName} (${slow.result.duration})${lineSeparator()}"

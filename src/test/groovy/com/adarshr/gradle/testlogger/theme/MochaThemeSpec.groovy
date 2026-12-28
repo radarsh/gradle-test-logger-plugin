@@ -262,14 +262,14 @@ class MochaThemeSpec extends BaseThemeSpec {
                    |""".stripMargin().replace('\n', lineSeparator())
     }
 
-    def "statistics shows slowest classes sorted by duration"() {
+    def "statistics shows slowest suites sorted by duration"() {
         given:
             testLoggerSettingsMock.showStatistics >> true
         expect:
             theme.statistics([], [], slowestSuites) ==
                 '''|  [erase-ahead,bold]Statistics[/]
                    |
-                   |    [erase-ahead,default]Slowest classes (top 10)[/]
+                   |    [erase-ahead,default]Slowest suites (top 10)[/]
                    |
                    |      [erase-ahead,default]com.acme.SlowSpec[red] (5s)[/]
                    |      [erase-ahead,default]com.acme.OuterSpec Inner[yellow] (1.2s)[/]
@@ -277,7 +277,7 @@ class MochaThemeSpec extends BaseThemeSpec {
                    |'''.stripMargin().replace('\n', lineSeparator())
     }
 
-    def "statistics shows only the 10 slowest classes"() {
+    def "statistics shows only the 10 slowest suites"() {
         given:
             testLoggerSettingsMock.showStatistics >> true
         when:

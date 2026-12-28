@@ -41,6 +41,7 @@ class TestLoggerExtension implements TestLoggerSettings {
     private final Property<Boolean> showFailed
     private final Property<Boolean> showSimpleNames
     private final Property<Boolean> showOnlySlow
+    private final Property<Boolean> supportIntelliJConsole
 
     private final SetProperty<TestLogEvent> originalTestLoggingEvents
     private final TestLoggerExtension projectExtension
@@ -67,6 +68,7 @@ class TestLoggerExtension implements TestLoggerSettings {
         this.showFailed = project.objects.property(Boolean)
         this.showSimpleNames = project.objects.property(Boolean)
         this.showOnlySlow = project.objects.property(Boolean)
+        this.supportIntelliJConsole = project.objects.property(Boolean)
 
         this.originalTestLoggingEvents = project.objects.setProperty(TestLogEvent)
         this.projectExtension = project.extensions.findByType(TestLoggerExtension)
@@ -240,6 +242,14 @@ class TestLoggerExtension implements TestLoggerSettings {
             .orElse(showOnlySlow)
             .orElse(projectExtension.@showOnlySlow)
             .getOrElse(false)
+    }
+
+    Boolean getSupportIntelliJConsole() {
+        providers.systemProperty('testlogger.supportIntelliJConsole')
+            .map { Boolean.valueOf(it) }
+            .orElse(supportIntelliJConsole)
+            .orElse(projectExtension.@supportIntelliJConsole)
+            .getOrElse(true)
     }
 
     @PackageScope
@@ -425,5 +435,12 @@ class TestLoggerExtension implements TestLoggerSettings {
      */
     void setShowOnlySlow(Boolean showOnlySlow) {
         this.showOnlySlow.set(showOnlySlow)
+    }
+
+    /**
+     * Whether to make IntelliJ IDEA's test console render colours, when IntelliJ runs a test task. Defaults to true.
+     */
+    void setSupportIntelliJConsole(Boolean supportIntelliJConsole) {
+        this.supportIntelliJConsole.set(supportIntelliJConsole)
     }
 }

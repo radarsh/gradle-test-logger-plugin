@@ -67,6 +67,7 @@ testlogger {
     showSkippedStandardStreams = true
     showFailedStandardStreams = true
     logLevel = 'lifecycle'
+    supportIntelliJConsole = true
 }
 ```
 
@@ -201,15 +202,15 @@ testlogger {
 
 ### Show statistics
 
-Following the summary, a **Statistics** section is printed whenever there are failing tests, or tests or test classes
+Following the summary, a **Statistics** section is printed whenever there are failing tests, or tests or test suites
 that exceed `slowThreshold`:
 
 - **Failing tests** - lists all tests that failed during the run.
 - **Slowest tests (top 10)** - lists up to the 10 slowest tests whose duration meets or exceeds `slowThreshold`, ordered
 from slowest to fastest.
-- **Slowest classes (top 10)** - lists up to the 10 slowest test classes whose total duration meets or exceeds
-`slowThreshold`, ordered from slowest to fastest. A class's duration covers its whole execution, including class-level
-setup and teardown such as `@BeforeAll`, `@AfterAll`, `setupSpec` or Spring context startup. Nested classes are listed
+- **Slowest suites (top 10)** - lists up to the 10 slowest test suites whose total duration meets or exceeds
+`slowThreshold`, ordered from slowest to fastest. A suite's duration covers its whole execution, including suite-level
+setup and teardown such as `@BeforeAll`, `@AfterAll`, `setupSpec` or Spring context startup. Nested suites are listed
 separately.
 
 ```text
@@ -225,13 +226,13 @@ separately.
       com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec ✔ log spek tests (34s)
       com.adarshr.gradle.testlogger.functional.ParallelExecutionSpec ✔ parallel execution support with plain-parallel theme (15.9s)
 
-    Slowest classes (top 10)
+    Slowest suites (top 10)
 
       com.adarshr.gradle.testlogger.functional.TestLoggerPluginSpec (4m 12s)
       com.adarshr.gradle.testlogger.functional.ParallelExecutionSpec (48.3s)
 ```
 
-Entries are styled to match the active theme. If all tests pass and no test or test class exceeds `slowThreshold`, the
+Entries are styled to match the active theme. If all tests pass and no test or test suite exceeds `slowThreshold`, the
 statistics section is omitted. You can disable the statistics section completely by setting `showStatistics` to `false`.
 
 ```groovy
@@ -345,6 +346,21 @@ testlogger {
 }
 ```
 
+### IntelliJ IDEA
+
+When IntelliJ IDEA runs a test task, it shows the output in its test console, which doesn't render the colours of
+ordinary build output. The plugin detects this and sends its output in a form that IntelliJ does render in colour. This
+only happens for test tasks that IntelliJ runs directly; test tasks running in a terminal, or as part of another task
+such as `check`, are not affected.
+
+This can be turned off with the below setting, or by using `-Dtestlogger.supportIntelliJConsole=false`.
+
+```groovy
+testlogger {
+    supportIntelliJConsole = false
+}
+```
+
 ### Relationship between `testlogger` and `Test.testLogging`
 
 Where possible, the plugin's `testlogger` extension tries to react to equivalent properties of Gradle's `Test.testLogging` 
@@ -399,6 +415,7 @@ testlogger {
     showSkippedStandardStreams = true
     showFailedStandardStreams = true
     logLevel = LogLevel.LIFECYCLE
+    supportIntelliJConsole = true
 }
 ```
 

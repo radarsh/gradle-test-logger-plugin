@@ -216,13 +216,13 @@ class StandardParallelThemeSpec extends BaseThemeSpec {
             !theme.suiteStandardStreamText(testDescriptorMock, streamLines, testResultMock)
     }
 
-    def "statistics shows slowest classes"() {
+    def "statistics shows slowest suites"() {
         given:
             testLoggerSettingsMock.showStatistics >> true
         when:
             def actual = theme.statistics([], [], slowestSuites)
         then:
-            actual.contains('Slowest classes (top 10)')
+            actual.contains('Slowest suites (top 10)')
             actual.indexOf('com.acme.SlowSpec') < actual.indexOf('com.acme.FastSpec')
     }
 }

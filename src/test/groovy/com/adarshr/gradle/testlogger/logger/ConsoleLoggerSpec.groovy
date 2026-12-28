@@ -1,6 +1,7 @@
 package com.adarshr.gradle.testlogger.logger
 
 import com.adarshr.gradle.testlogger.renderer.TextRenderer
+import com.adarshr.gradle.testlogger.util.IntelliJTestConsole
 import org.gradle.api.logging.Logger
 import spock.lang.Specification
 
@@ -40,6 +41,34 @@ class ConsoleLoggerSpec extends Specification {
             consoleLogger.logNewLine()
         then:
             1 * loggerMock.log(LIFECYCLE, '')
+    }
+
+    def "wraps text for IntelliJ's test console when asked to"() {
+        given:
+            consoleLogger = new ConsoleLogger(loggerMock, LIFECYCLE, textRendererMock, true)
+            textRendererMock.render('[red]text[/]') >> '\u001B[31mtext\u001B[m'
+        when:
+            consoleLogger.log('[red]text[/]')
+        then:
+            1 * loggerMock.log(LIFECYCLE, IntelliJTestConsole.wrap('\u001B[31mtext\u001B[m'))
+    }
+
+    def "wraps new lines for IntelliJ's test console too so they stay in order"() {
+        given:
+            consoleLogger = new ConsoleLogger(loggerMock, LIFECYCLE, textRendererMock, true)
+        when:
+            consoleLogger.logNewLine()
+        then:
+            1 * loggerMock.log(LIFECYCLE, IntelliJTestConsole.wrap(''))
+    }
+
+    def "does not wrap empty strings for IntelliJ's test console either"() {
+        given:
+            consoleLogger = new ConsoleLogger(loggerMock, LIFECYCLE, textRendererMock, true)
+        when:
+            consoleLogger.log('')
+        then:
+            0 * loggerMock._
     }
 
     def "configurable log level"() {

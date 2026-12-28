@@ -33,12 +33,13 @@ class ResolvedTestLoggerSettings implements TestLoggerSettings {
     Boolean showSimpleNames
     Boolean showOnlySlow
     String taskPath
+    Boolean intellijTestConsole
 
     /**
      * Copies every value from {@code testLoggerSettings}, using {@code resolvedTheme} in place of the configured theme
      * (which may have been overridden for plain console output or parallel execution).
      */
-    static ResolvedTestLoggerSettings from(TestLoggerSettings testLoggerSettings, ThemeType resolvedTheme, String taskPath) {
+    static ResolvedTestLoggerSettings from(TestLoggerSettings testLoggerSettings, ThemeType resolvedTheme, String taskPath, boolean intellijTestConsole = false) {
         new ResolvedTestLoggerSettings(
             theme: resolvedTheme,
             logLevel: testLoggerSettings.logLevel,
@@ -58,7 +59,8 @@ class ResolvedTestLoggerSettings implements TestLoggerSettings {
             showFailed: testLoggerSettings.showFailed,
             showSimpleNames: testLoggerSettings.showSimpleNames,
             showOnlySlow: testLoggerSettings.showOnlySlow,
-            taskPath: taskPath
+            taskPath: taskPath,
+            intellijTestConsole: intellijTestConsole
         )
     }
 }
