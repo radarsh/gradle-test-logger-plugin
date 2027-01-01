@@ -14,7 +14,7 @@ import org.gradle.api.flow.FlowProviders
 import org.gradle.api.flow.FlowScope
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildServiceSpec
-import org.gradle.api.tasks.testing.Test
+import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.util.GradleVersion
 
 import javax.inject.Inject
@@ -42,7 +42,7 @@ abstract class TestLoggerPlugin implements Plugin<Project> {
         def projectExtension = project.extensions.create(EXTENSION_NAME, TestLoggerExtension, project)
         def summaryService = registerSummaryService(project, projectExtension)
 
-        project.tasks.withType(Test).configureEach { Test test ->
+        project.tasks.withType(AbstractTestTask).configureEach { AbstractTestTask test ->
             def testExtension = test.extensions.create(EXTENSION_NAME, TestLoggerExtension, project, test)
 
             testExtension.originalTestLoggingEvents = test.testLogging.events

@@ -46,6 +46,27 @@ class ConfigurationCacheSpec extends AbstractFunctionalSpec {
             cached.task(':test').outcome == FAILED
     }
     
+    def "kotlin multiplatform js tests are logged the same with the configuration cache"() {
+        given:
+            def args = 'jsNodeTest --rerun-tasks --continue --console=plain'
+        when:
+            def cached = runWithConfigurationCache(
+                'sample-kmp-tests',
+                "testlogger { theme = 'standard'; slowThreshold = 5000 }",
+                args
+            )
+            def uncached = rerun('sample-kmp-tests', args, false)
+        then:
+            def cachedLines = cached.output.readLines().findAll { it.contains('CalculatorTest') || it.contains('[js, node]') }
+            def uncachedLines = uncached.output.readLines().findAll { it.contains('CalculatorTest') || it.contains('[js, node]') }
+        and:
+            cachedLines.any { it.contains('additionWorks[js, node] PASSED') }
+            cachedLines.any { it.contains('subtractionIsBroken[js, node] FAILED') }
+            cachedLines == uncachedLines
+        and:
+            cached.task(':jsNodeTest').outcome == FAILED
+    }
+
     def "changing a system property between runs invalidates the cache and applies the new theme"() {
         when:
             runWithConfigurationCache('single-spock-test', "testlogger { theme = 'mocha'; slowThreshold = 5000 }", 'clean test --console=plain')

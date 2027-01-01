@@ -2,7 +2,7 @@ package com.adarshr.gradle.testlogger.util
 
 import groovy.transform.CompileStatic
 import org.gradle.api.Project
-import org.gradle.api.tasks.testing.Test
+import org.gradle.api.tasks.testing.AbstractTestTask
 
 import java.nio.charset.StandardCharsets
 
@@ -35,7 +35,7 @@ class IntelliJTestConsole {
      *
      * @param supported the {@code supportIntelliJConsole} setting
      */
-    static boolean isActive(Project project, Test test, boolean supported) {
+    static boolean isActive(Project project, AbstractTestTask test, boolean supported) {
         isActive(
             project.providers.systemProperty(IDEA_ACTIVE_PROPERTY).orNull,
             supported,

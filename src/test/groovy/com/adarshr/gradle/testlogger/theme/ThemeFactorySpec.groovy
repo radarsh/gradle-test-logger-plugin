@@ -3,6 +3,7 @@ package com.adarshr.gradle.testlogger.theme
 import com.adarshr.gradle.testlogger.TestLoggerSettings
 import org.gradle.api.logging.Logger
 import org.gradle.api.logging.configuration.ConsoleOutput
+import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.testng.TestNGOptions
 import spock.lang.Specification
@@ -62,6 +63,38 @@ class ThemeFactorySpec extends Specification {
             themeType == ThemeType.MOCHA
         and:
             0 * loggerMock.info(_)
+    }
+
+    def "configured theme is kept for a test task that is not a Test task, as parallel mode cannot be detected"() {
+        given:
+            def loggerMock = Mock(Logger)
+            def abstractTestTaskMock = Mock(AbstractTestTask) {
+                getLogger() >> loggerMock
+                getName() >> 'jsTest'
+            }
+            settingsMock.theme >> ThemeType.MOCHA
+        when:
+            def themeType = ThemeFactory.resolveThemeType(ConsoleOutput.Auto, abstractTestTaskMock, settingsMock)
+        then:
+            themeType == ThemeType.MOCHA
+        and:
+            0 * loggerMock.info(_)
+    }
+
+    def "console type of plain overrides any theme configuration for a test task that is not a Test task"() {
+        given:
+            def loggerMock = Mock(Logger)
+            def abstractTestTaskMock = Mock(AbstractTestTask) {
+                getLogger() >> loggerMock
+                getName() >> 'jsTest'
+            }
+            settingsMock.theme >> ThemeType.MOCHA
+        when:
+            def themeType = ThemeFactory.resolveThemeType(ConsoleOutput.Plain, abstractTestTaskMock, settingsMock)
+        then:
+            themeType == ThemeType.PLAIN
+        and:
+            1 * loggerMock.info('Test logger theme for task jsTest overridden from mocha to plain')
     }
 
     @Unroll

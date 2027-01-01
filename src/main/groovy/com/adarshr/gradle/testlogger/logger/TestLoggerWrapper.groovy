@@ -9,7 +9,7 @@ import org.gradle.api.logging.Logging
 import org.gradle.api.provider.Provider
 
 /**
- * Test listener registered on each {@code Test} task.
+ * Test listener registered on each test task (any {@code AbstractTestTask}).
  *
  * Only holds providers, which the configuration cache can store. The real logger is created on the first
  * callback during execution and is transient, so it is never serialized.
