@@ -3,6 +3,7 @@ package com.adarshr.gradle.testlogger.functional
 
 import java.nio.file.Files
 
+import static com.adarshr.gradle.testlogger.util.RendererUtils.escape
 import static org.gradle.testkit.runner.TaskOutcome.FAILED
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
@@ -1070,5 +1071,56 @@ class TestLoggerPluginSpec extends AbstractFunctionalSpec {
             lines[1] == render('com.adarshr.test.SingleSpec this is a single test PASSED')
         and:
             result.task(':anotherTask').outcome == SUCCESS
+    }
+
+    def "log kotlin multiplatform jvm tests"() {
+        when:
+            def result = run(
+                'sample-kmp-tests',
+                'jvmTest --stacktrace'
+            )
+        then:
+            def output = getNestedLoggerOutput(result.output)
+            def lines = output.lines
+        and:
+            // The order of the test methods is decided by the JUnit runner, so it is not asserted
+            lines.size() == 10
+            lines[0] == render('')
+            lines[1] == render('[erase-ahead,bold]CalculatorTest[jvm][/]')
+            lines[2] == render('')
+            lines.contains render('[erase-ahead,bold]  Test [bold-off]additionWorks[jvm][green] PASSED[/]')
+            lines.contains render('[erase-ahead,bold]  Test [bold-off]divisionIsNotImplemented[jvm][yellow] SKIPPED[/]')
+            lines.contains render('[erase-ahead,bold]  Test [bold-off]subtractionIsBroken[jvm][red] FAILED[red]')
+            lines.contains render('  java.lang.AssertionError: expected:<1> but was:<2>')
+        and:
+            def summary = output.summary
+            summary[1].startsWith render('[erase-ahead,bold,red]FAILURE: [default]Executed 3 tests in')
+            summary[1].endsWith render('(1 failed, 1 skipped)[/]')
+        and:
+            result.task(':jvmTest').outcome == FAILED
+    }
+
+    def "log kotlin multiplatform js tests"() {
+        when:
+            def result = run(
+                'sample-kmp-tests',
+                'jsNodeTest --stacktrace'
+            )
+        then:
+            def lines = result.output.readLines()
+        and:
+            lines.contains render('[erase-ahead,bold]jsNodeTest[/]')
+            lines.contains render('[erase-ahead,bold]  com.adarshr.test.CalculatorTest[/]')
+            lines.contains render("[erase-ahead,bold]    Test [bold-off]additionWorks${escape('[js, node]')}[green] PASSED[/]")
+            lines.contains render("[erase-ahead,bold]    Test [bold-off]divisionIsNotImplemented${escape('[js, node]')}[yellow] SKIPPED[/]")
+            lines.contains render("[erase-ahead,bold]    Test [bold-off]subtractionIsBroken${escape('[js, node]')}[red] FAILED[red]")
+            lines.contains render('    AssertionError: Expected <1>, actual <2>.')
+        and:
+            def summary = getNestedLoggerOutput(result.output).summary
+            summary[1].startsWith render('[erase-ahead,bold,red]FAILURE: [default]Executed 3 tests in')
+            summary[1].endsWith render('(1 failed, 1 skipped)[/]')
+            summary[7] == render("    [erase-ahead,bold]jsNodeTest > com.adarshr.test.CalculatorTest[bold-off] subtractionIsBroken${escape('[js, node]')}[red] FAILED[/]")
+        and:
+            result.task(':jsNodeTest').outcome == FAILED
     }
 }

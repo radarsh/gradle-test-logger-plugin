@@ -16,8 +16,8 @@ def level = [LogLevel.LIFECYCLE]
 def firstNewLine = [true]
 def visibility = [:]
 
-tasks.withType(Test) {
-    Test testTask = it as Test
+tasks.withType(AbstractTestTask) {
+    AbstractTestTask testTask = it as AbstractTestTask
     String taskPath = testTask.path
     boolean started = false
     def suites = []
@@ -61,8 +61,8 @@ afterEvaluate {
     level[0] = markerLevel
     firstNewLine[0] = printFirstNewLine
 
-    tasks.withType(Test) {
-        Test testTask = it as Test
+    tasks.withType(AbstractTestTask) {
+        AbstractTestTask testTask = it as AbstractTestTask
         def settings = testTask.extensions.getByName('testlogger')
 
         visibility[testTask.path] = [

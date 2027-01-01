@@ -1,0 +1,28 @@
+plugins {
+    id 'org.jetbrains.kotlin.multiplatform' version '2.3.10'
+    id 'com.adarshr.test-logger' apply false
+}
+
+apply from: 'test-marker.gradle'
+apply plugin: 'com.adarshr.test-logger'
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+// Exercises both a Test-based target (jvmTest) and an AbstractTestTask-based target (jsNodeTest).
+kotlin {
+    jvm()
+    js {
+        nodejs()
+    }
+
+    sourceSets {
+        commonTest {
+            dependencies {
+                implementation kotlin('test')
+            }
+        }
+    }
+}
