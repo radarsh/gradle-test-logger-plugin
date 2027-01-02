@@ -24,6 +24,7 @@ class ResolvedTestLoggerSettingsSpec extends Specification {
         getShowFailed() >> true
         getShowSimpleNames() >> true
         getShowOnlySlow() >> true
+        getUnicodeSymbols() >> false
     }
 
     def "copies every value from the extension and uses the resolved theme"() {
@@ -49,6 +50,7 @@ class ResolvedTestLoggerSettingsSpec extends Specification {
             settings.showFailed
             settings.showSimpleNames
             settings.showOnlySlow
+            settings.unicodeSymbols == false
             !settings.intellijTestConsole
     }
 

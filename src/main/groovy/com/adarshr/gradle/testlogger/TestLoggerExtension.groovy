@@ -1,6 +1,7 @@
 package com.adarshr.gradle.testlogger
 
 import com.adarshr.gradle.testlogger.theme.ThemeType
+import com.adarshr.gradle.testlogger.util.UnicodeSymbols
 import groovy.transform.CompileStatic
 import groovy.transform.PackageScope
 import org.gradle.api.Project
@@ -42,7 +43,6 @@ class TestLoggerExtension implements TestLoggerSettings {
     private final Property<Boolean> showSimpleNames
     private final Property<Boolean> showOnlySlow
     private final Property<Boolean> supportIntelliJConsole
-
     private final SetProperty<TestLogEvent> originalTestLoggingEvents
     private final TestLoggerExtension projectExtension
     private final ProviderFactory providers
@@ -69,7 +69,6 @@ class TestLoggerExtension implements TestLoggerSettings {
         this.showSimpleNames = project.objects.property(Boolean)
         this.showOnlySlow = project.objects.property(Boolean)
         this.supportIntelliJConsole = project.objects.property(Boolean)
-
         this.originalTestLoggingEvents = project.objects.setProperty(TestLogEvent)
         this.projectExtension = project.extensions.findByType(TestLoggerExtension)
         this.providers = project.providers
@@ -250,6 +249,13 @@ class TestLoggerExtension implements TestLoggerSettings {
             .orElse(supportIntelliJConsole)
             .orElse(projectExtension.@supportIntelliJConsole)
             .getOrElse(true)
+    }
+
+    /**
+     * Not configurable: detected from the operating system and terminal, see {@link UnicodeSymbols}.
+     */
+    Boolean getUnicodeSymbols() {
+        UnicodeSymbols.isSupported(providers)
     }
 
     @PackageScope

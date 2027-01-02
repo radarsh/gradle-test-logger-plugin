@@ -35,6 +35,18 @@ abstract class BaseThemeSpec extends Specification {
         testResultMock.loggable >> true
         testResultMock.standardStreamLoggable >> true
         testLoggerSettingsMock.slowThreshold >> 2000
+        testLoggerSettingsMock.unicodeSymbols >> true
+    }
+
+    /**
+     * Settings for a console that cannot render Unicode symbols, to exercise the fallback symbols of the mocha themes.
+     */
+    protected TestLoggerSettings settingsWithoutUnicodeSymbols() {
+        Stub(TestLoggerSettings) {
+            getUnicodeSymbols() >> false
+            getSlowThreshold() >> 2000L
+            getShowStatistics() >> true
+        }
     }
 
     protected DescribableResult suiteResult(String displayName, String trail, long millis, String duration,

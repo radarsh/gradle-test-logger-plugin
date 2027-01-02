@@ -58,16 +58,12 @@ class MochaTheme extends AbstractTheme {
         }
     }
 
-    private static String getSymbol(ResultType resultType) {
+    protected String getSymbol(ResultType resultType) {
         switch (resultType) {
-            case SUCCESS: return windows ? '√' : '✔'
-            case FAILURE: return windows ? 'X' : '✘'
+            case SUCCESS: return settings.unicodeSymbols ? '✔' : '√'
+            case FAILURE: return settings.unicodeSymbols ? '✘' : 'X'
             case SKIPPED: return '-'
         }
-    }
-
-    private static boolean getWindows() {
-        System.getProperty('os.name').startsWith('Windows')
     }
 
     @Override

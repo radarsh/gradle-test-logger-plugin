@@ -32,6 +32,7 @@ class ResolvedTestLoggerSettings implements TestLoggerSettings {
     Boolean showFailed
     Boolean showSimpleNames
     Boolean showOnlySlow
+    Boolean unicodeSymbols
     String taskPath
     Boolean intellijTestConsole
 
@@ -59,6 +60,7 @@ class ResolvedTestLoggerSettings implements TestLoggerSettings {
             showFailed: testLoggerSettings.showFailed,
             showSimpleNames: testLoggerSettings.showSimpleNames,
             showOnlySlow: testLoggerSettings.showOnlySlow,
+            unicodeSymbols: testLoggerSettings.unicodeSymbols,
             taskPath: taskPath,
             intellijTestConsole: intellijTestConsole
         )

@@ -1,7 +1,6 @@
 package com.adarshr.gradle.testlogger.theme
 
 import spock.lang.Unroll
-import spock.util.environment.OperatingSystem
 
 import static java.lang.System.lineSeparator
 import static org.gradle.api.tasks.testing.TestResult.ResultType.*
@@ -14,16 +13,10 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
     }
 
     private static final int LINE_NUMBER = exception.stackTrace.find { it.className == owner.name }.lineNumber
-    private static final def ORIGINAL_OS = System.getProperty('os.name')
-
     Theme theme
 
     def setup() {
         theme = new MochaParallelTheme(testLoggerSettingsMock)
-    }
-
-    def cleanup() {
-        System.setProperty('os.name', ORIGINAL_OS)
     }
 
     def "before suite"() {
@@ -32,9 +25,8 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
     }
 
     @Unroll
-    def "after test with result type #resultType on #os"() {
+    def "after test with result type #resultType"() {
         given:
-            System.setProperty('os.name', os)
             testResultMock.resultType >> resultType
             testDescriptorMock.trail >> 'ClassName'
             testDescriptorMock.displayName >> 'test name'
@@ -43,18 +35,32 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
         then:
             actual == expected
         where:
-            os            | resultType | expected
-            'Windows 8.1' | SUCCESS    | '  [erase-ahead,default]ClassName [green]√[grey] test name[/]'
-            'Windows 8.1' | FAILURE    | '  [erase-ahead,default]ClassName [red]X test name[/]'
-            'Windows 8.1' | SKIPPED    | '  [erase-ahead,default]ClassName [cyan]- test name[/]'
-            'Linux'       | SUCCESS    | '  [erase-ahead,default]ClassName [green]✔[grey] test name[/]'
-            'Linux'       | FAILURE    | '  [erase-ahead,default]ClassName [red]✘ test name[/]'
-            'Linux'       | SKIPPED    | '  [erase-ahead,default]ClassName [cyan]- test name[/]'
+            resultType | expected
+            SUCCESS    | '  [erase-ahead,default]ClassName [green]✔[grey] test name[/]'
+            FAILURE    | '  [erase-ahead,default]ClassName [red]✘ test name[/]'
+            SKIPPED    | '  [erase-ahead,default]ClassName [cyan]- test name[/]'
+    }
+
+    @Unroll
+    def "after test with result type #resultType when Unicode symbols are not supported"() {
+        given:
+            theme = new MochaParallelTheme(settingsWithoutUnicodeSymbols())
+            testResultMock.resultType >> resultType
+            testDescriptorMock.trail >> 'ClassName'
+            testDescriptorMock.displayName >> 'test name'
+        when:
+            def actual = theme.testText(testDescriptorMock, testResultMock)
+        then:
+            actual == expected
+        where:
+            resultType | expected
+            SUCCESS    | '  [erase-ahead,default]ClassName [green]√[grey] test name[/]'
+            FAILURE    | '  [erase-ahead,default]ClassName [red]X test name[/]'
+            SKIPPED    | '  [erase-ahead,default]ClassName [cyan]- test name[/]'
     }
 
     def "after test with result type failure and showExceptions true"() {
         given:
-            System.setProperty('os.name', 'Linux')
             testLoggerSettingsMock.showExceptions >> true
             testLoggerSettingsMock.showStackTraces >> true
             testLoggerSettingsMock.showCauses >> true
@@ -235,7 +241,7 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
     }
 
     private static String getPassedSymbol() {
-        OperatingSystem.current.windows ? '√' : '✔'
+        '✔'
     }
 
     def "statistics shows slowest suites"() {
@@ -249,6 +255,6 @@ class MochaParallelThemeSpec extends BaseThemeSpec {
     }
 
     private static String getFailedSymbol() {
-        OperatingSystem.current.windows ? 'X' : '✘'
+        '✘'
     }
 }

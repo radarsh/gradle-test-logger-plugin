@@ -1,5 +1,6 @@
 package com.adarshr.gradle.testlogger.theme
 
+import com.adarshr.gradle.testlogger.TaskTestSummary
 import com.adarshr.gradle.testlogger.TestLoggerSettings
 import org.gradle.api.logging.Logger
 import org.gradle.api.logging.configuration.ConsoleOutput
@@ -8,6 +9,8 @@ import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.testng.TestNGOptions
 import spock.lang.Specification
 import spock.lang.Unroll
+
+import static org.gradle.api.tasks.testing.TestResult.ResultType.SUCCESS
 
 class ThemeFactorySpec extends Specification {
 
@@ -39,6 +42,26 @@ class ThemeFactorySpec extends Specification {
             ThemeFactory.getTheme(themeType, true).class == PlainTheme
         where:
             themeType << [ThemeType.STANDARD, ThemeType.MOCHA, ThemeType.STANDARD_PARALLEL]
+    }
+
+    @Unroll
+    def "aggregate summary theme uses #symbol for passing tasks when Unicode symbols supported is #unicodeSymbols"() {
+        given:
+            def summaries = [new TaskTestSummary(':api:test', SUCCESS, 10, 0, 0, 0, 500)]
+        expect:
+            ThemeFactory.getTheme(ThemeType.MOCHA, false, unicodeSymbols).aggregateSummaryText(summaries)
+                .contains("[green]${symbol} [default]:api:test")
+        where:
+            unicodeSymbols | symbol
+            true           | '✔'
+            false          | '√'
+    }
+
+    def "aggregate summary theme uses Unicode symbols by default"() {
+        expect:
+            ThemeFactory.getTheme(ThemeType.MOCHA, false)
+                .aggregateSummaryText([new TaskTestSummary(':api:test', SUCCESS, 10, 0, 0, 0, 500)])
+                .contains('[green]✔ [default]:api:test')
     }
 
     def "console type of plain overrides any theme configuration"() {

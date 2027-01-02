@@ -1,8 +1,9 @@
 package com.adarshr.gradle.testlogger.theme
 
-
+import com.adarshr.gradle.testlogger.DescribableResult
+import com.adarshr.gradle.testlogger.TestDescriptorWrapper
+import com.adarshr.gradle.testlogger.TestResultWrapper
 import spock.lang.Unroll
-import spock.util.environment.OperatingSystem
 
 import static java.lang.System.lineSeparator
 import static org.gradle.api.tasks.testing.TestResult.ResultType.*
@@ -15,16 +16,10 @@ class MochaThemeSpec extends BaseThemeSpec {
     }
 
     private static final int LINE_NUMBER = exception.stackTrace.find { it.className == owner.name }.lineNumber
-    private static final def ORIGINAL_OS = System.getProperty('os.name')
-
     Theme theme
 
     def setup() {
         theme = new MochaTheme(testLoggerSettingsMock)
-    }
-
-    def cleanup() {
-        System.setProperty('os.name', ORIGINAL_OS)
     }
 
     def "suite text"() {
@@ -38,9 +33,8 @@ class MochaThemeSpec extends BaseThemeSpec {
     }
 
     @Unroll
-    def "after test with result type #resultType on #os"() {
+    def "after test with result type #resultType"() {
         given:
-            System.setProperty('os.name', os)
             testResultMock.resultType >> resultType
             testDescriptorMock.displayName >> 'test name'
             testDescriptorMock.depth >> 1
@@ -49,18 +43,74 @@ class MochaThemeSpec extends BaseThemeSpec {
         then:
             actual == expected
         where:
-            os            | resultType | expected
-            'Windows 8.1' | SUCCESS    | '    [erase-ahead][green]√[grey] test name[/]'
-            'Windows 8.1' | FAILURE    | '    [erase-ahead][red]X test name[/]'
-            'Windows 8.1' | SKIPPED    | '    [erase-ahead][cyan]- test name[/]'
-            'Linux'       | SUCCESS    | '    [erase-ahead][green]✔[grey] test name[/]'
-            'Linux'       | FAILURE    | '    [erase-ahead][red]✘ test name[/]'
-            'Linux'       | SKIPPED    | '    [erase-ahead][cyan]- test name[/]'
+            resultType | expected
+            SUCCESS    | '    [erase-ahead][green]✔[grey] test name[/]'
+            FAILURE    | '    [erase-ahead][red]✘ test name[/]'
+            SKIPPED    | '    [erase-ahead][cyan]- test name[/]'
+    }
+
+    @Unroll
+    def "after test with result type #resultType when Unicode symbols are not supported"() {
+        given:
+            theme = new MochaTheme(settingsWithoutUnicodeSymbols())
+            testResultMock.resultType >> resultType
+            testDescriptorMock.displayName >> 'test name'
+            testDescriptorMock.depth >> 1
+        when:
+            def actual = theme.testText(testDescriptorMock, testResultMock)
+        then:
+            actual == expected
+        where:
+            resultType | expected
+            SUCCESS    | '    [erase-ahead][green]√[grey] test name[/]'
+            FAILURE    | '    [erase-ahead][red]X test name[/]'
+            SKIPPED    | '    [erase-ahead][cyan]- test name[/]'
+    }
+
+    def "aggregate summary text when Unicode symbols are not supported"() {
+        given:
+            theme = new MochaTheme(settingsWithoutUnicodeSymbols())
+        when:
+            def actual = theme.aggregateSummaryText(MIXED_SUMMARIES)
+        then:
+            actual.contains('[erase-ahead][red]X [default]:api:test')
+            actual.contains('[erase-ahead][green]√ [default]:core:test')
+            actual.contains('[default]com.acme.OrderSpec [red]X rejects empty basket')
+        and:
+            !actual.contains('✔')
+            !actual.contains('✘')
+    }
+
+    def "statistics when Unicode symbols are not supported"() {
+        given:
+            theme = new MochaTheme(settingsWithoutUnicodeSymbols())
+        and:
+            def failure = Mock(TestDescriptorWrapper) {
+                getTrail() >> ''
+                getDisplayName() >> 'broken test'
+            }
+            def slowDescriptor = Mock(TestDescriptorWrapper) {
+                getTrail() >> ''
+                getDisplayName() >> 'slow test'
+            }
+            def slowResult = Mock(TestResultWrapper) {
+                getResultType() >> SUCCESS
+                getDurationMillis() >> 3000L
+                getDuration() >> '3s'
+                isTooSlow() >> true
+            }
+        when:
+            def actual = theme.statistics([failure], [new DescribableResult(slowDescriptor, slowResult)], [])
+        then:
+            actual.contains('      [erase-ahead][red]X broken test[/]')
+            actual.contains('      [erase-ahead][green]√[grey] slow test[red] (3s)[/]')
+        and:
+            !actual.contains('✔')
+            !actual.contains('✘')
     }
 
     def "after test with result type failure and showExceptions true"() {
         given:
-            System.setProperty('os.name', 'Linux')
             testLoggerSettingsMock.showExceptions >> true
             testLoggerSettingsMock.showStackTraces >> true
             testLoggerSettingsMock.showCauses >> true
@@ -307,10 +357,10 @@ class MochaThemeSpec extends BaseThemeSpec {
     }
 
     private static String getPassedSymbol() {
-        OperatingSystem.current.windows ? '√' : '✔'
+        '✔'
     }
 
     private static String getFailedSymbol() {
-        OperatingSystem.current.windows ? 'X' : '✘'
+        '✘'
     }
 }

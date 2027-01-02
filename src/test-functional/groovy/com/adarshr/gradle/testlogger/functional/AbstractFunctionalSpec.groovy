@@ -1,14 +1,14 @@
 package com.adarshr.gradle.testlogger.functional
 
 import com.adarshr.gradle.testlogger.renderer.AnsiTextRenderer
+import com.adarshr.gradle.testlogger.util.UnicodeSymbols
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.UnexpectedBuildFailure
 import org.gradle.util.GradleVersion
 import spock.lang.Specification
 import spock.lang.TempDir
-import spock.util.environment.OperatingSystem
-
+import java.nio.charset.Charset
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -170,7 +170,23 @@ abstract class AbstractFunctionalSpec extends Specification {
         }
     }
 
+    /**
+     * The symbol the mocha themes print for passed tests. The builds under test inherit the environment of this JVM, so
+     * the same detection as the plugin's decides between {@code ✔} and the {@code √} fallback (for instance on a
+     * Windows CI runner without a terminal).
+     */
     protected static String getPassedSymbol() {
-        OperatingSystem.current.windows ? '√' : '✔'
+        unicodeSymbols ? '✔' : '√'
+    }
+
+    private static boolean getUnicodeSymbols() {
+        def environment = System.getenv()
+
+        UnicodeSymbols.isSupported(
+            System.getProperty('os.name'),
+            System.getProperty('idea.active'),
+            ['WT_SESSION', 'TERM_PROGRAM', 'ConEmuANSI', 'TERM'].collectEntries { [(it): environment[it]] } as Map<String, String>,
+            Charset.defaultCharset()
+        )
     }
 }
