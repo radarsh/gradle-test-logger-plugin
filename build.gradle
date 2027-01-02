@@ -29,7 +29,7 @@ dependencies {
 
     testImplementation gradleTestKit()
     testImplementation 'org.spockframework:spock-core:2.4-M6-groovy-4.0'
-    testImplementation 'net.bytebuddy:byte-buddy:1.18.17'
+    testImplementation 'net.bytebuddy:byte-buddy:1.18.18'
     testImplementation 'org.objenesis:objenesis:3.6'
     testImplementation 'commons-io:commons-io:2.22.0'
 
